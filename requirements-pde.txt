@@ -1,0 +1,4 @@
+-r requirements-core.txt
+# Install the PyTorch wheel appropriate for your CPU/CUDA environment.
+torch>=2.2
+h5py>=3.9

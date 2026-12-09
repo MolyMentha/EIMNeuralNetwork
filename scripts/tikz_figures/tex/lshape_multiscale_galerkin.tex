@@ -1,0 +1,126 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize,
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-2pt},
+    legend style={font=\scriptsize, draw=none, fill=none, cells={anchor=west}},
+    axis line style={line width=0.6pt, black!80},
+    tick style={line width=0.5pt, black!75},
+    major grid style={line width=0.35pt, black!12},
+    minor grid style={line width=0.25pt, black!6},
+    grid=major,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis on top,
+  }
+}
+\definecolor{cPinn}{RGB}{140,86,75}
+\definecolor{cAdam}{RGB}{181,101,217}
+\definecolor{cLbfgs}{RGB}{106,27,154}
+\definecolor{cStd}{RGB}{44,62,80}
+\definecolor{cPost}{RGB}{31,119,180}
+\definecolor{cStage}{RGB}{214,39,40}
+\definecolor{cQdeim}{RGB}{255,127,14}
+\definecolor{cGuard}{RGB}{44,160,44}
+\definecolor{cRaw}{RGB}{169,50,107}
+\definecolor{cFix}{RGB}{127,140,141}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.90cm},
+  width=5.4cm, height=4.8cm,
+  xlabel={Real trial dimension $n$},
+  xtick={20,40,80,120,160},
+  xmin=15, xmax=166,
+  grid=major,
+  yminorticks=false,
+]
+\nextgroupplot[
+  title={(a) Accuracy vs.\ $P_2$ AFEM},
+  ylabel={Relative $|H^1|$ error (vs.\ $P_2$ AFEM)},
+  ymode=log,
+  ymin=2e-3, ymax=4.5e-1,
+  ytick={2e-3,5e-3,1e-2,2e-2,5e-2,1e-1,3e-1},
+  yticklabels={$2\!\times\!10^{-3}$,$5\!\times\!10^{-3}$,$10^{-2}$,$2\!\times\!10^{-2}$,$5\!\times\!10^{-2}$,$10^{-1}$,$3\!\times\!10^{-1}$},
+  legend style={
+    at={(0.5,-0.27)}, anchor=north, legend columns=1,
+    font=\tiny, row sep=-1pt, /pgfplots/legend image post style={scale=0.58}
+  },
+]
+\addplot[draw=none, fill=cLbfgs!15!white, forget plot] coordinates {(20,0.025576988) (40,0.018337008) (80,0.015596853) (120,0.013771094) (160,0.013399865) (160,0.015047111) (120,0.016912851) (80,0.018641076) (40,0.020867668) (20,0.033594007)} -- cycle;
+\addplot[draw=none, fill=cStd!16!white, forget plot] coordinates {(20,0.0877695) (40,0.044642536) (80,0.011265851) (120,0.0056324124) (160,0.0031308928) (160,0.0034716399) (120,0.0058949579) (80,0.012792157) (40,0.050542275) (20,0.10885049)} -- cycle;
+\addplot[draw=none, fill=cStage!16!white, forget plot] coordinates {(20,0.091346898) (40,0.0493273) (80,0.012212358) (120,0.0055693431) (160,0.0032900191) (160,0.0035041232) (120,0.0060125653) (80,0.014756392) (40,0.054011674) (20,0.11036231)} -- cycle;
+\addplot[color=cPinn, line width=1.0pt, densely dashed, mark=o, mark size=1.55pt, mark options={solid}] coordinates {(20,0.25668199) (40,0.25233766) (80,0.24007233) (120,0.24766523) (160,0.23785665)};
+\addlegendentry{CauchyNN-PINN (L-BFGS)}
+\addplot[color=cAdam, line width=1.0pt, densely dotted, mark=square, mark size=1.55pt, mark options={solid}] coordinates {(20,0.047738413) (40,0.039317189) (80,0.039457687) (120,0.038415852) (160,0.03887979)};
+\addlegendentry{L1 CauchyNN-Ritz (Adam)}
+\addplot[color=cLbfgs, line width=1.0pt, dashdotted, mark=diamond*, mark size=1.55pt, mark options={solid}] coordinates {(20,0.029358652) (40,0.019569927) (80,0.016710825) (120,0.014270187) (160,0.014232644)};
+\addlegendentry{L1 CauchyNN-Ritz (L-BFGS)}
+\addplot[color=cFix, line width=1.05pt, dotted, mark=x, mark size=1.6pt, mark options={solid}] coordinates {(20,0.1226941) (40,0.066345944) (80,0.056882798) (120,0.0533041) (160,0.05054241)};
+\addlegendentry{Fixed-sep EIM (no $S_1$)}
+\addplot[color=cStd, line width=1.05pt, solid, mark=*, mark size=1.6pt, mark options={solid}] coordinates {(20,0.096315063) (40,0.04725837) (80,0.012536649) (120,0.0057932349) (160,0.0031835478)};
+\addlegendentry{L1 Standard / Post-S-EIM}
+\addplot[color=cStage, line width=1.05pt, solid, mark=triangle*, mark size=1.6pt, mark options={solid}] coordinates {(20,0.10182316) (40,0.052771577) (80,0.012879397) (120,0.005686156) (160,0.0033308986)};
+\addlegendentry{L1 Stage-S-EIM}
+\nextgroupplot[
+  title={(b) Raw vs.\ nodal $\kappa_2(K)$},
+  ylabel={Stiffness condition number $\kappa_2(K)$},
+  ymode=log,
+  ymin=4e1, ymax=4e27,
+  ytick={1e3,1e6,1e9,1e12,1e15,1e18,1e21,1e24,1e27},
+  legend style={
+    at={(0.5,-0.27)}, anchor=north, legend columns=2,
+    font=\tiny, column sep=2.5pt, row sep=-1pt, /pgfplots/legend image post style={scale=0.50}
+  },
+]
+\addplot[color=cLbfgs, line width=0.95pt, dashdotted, mark=diamond*, mark size=1.45pt, mark options={solid}] coordinates {(20,1131273.5) (40,5.7031023e+10) (80,8.3201713e+17) (120,9.0848587e+21) (160,4.8999701e+25)};
+\addlegendentry{CauchyNN $\kappa_2(K_{\mathrm{raw}})$}
+\addplot[color=cRaw, line width=0.95pt, dashed, mark=x, mark size=1.45pt, mark options={solid}] coordinates {(20,186.0983) (40,6611.1711) (80,12016727) (120,8.5091103e+09) (160,8.1998317e+12)};
+\addlegendentry{Std $\kappa_2(K_{\mathrm{raw}})$}
+\addplot[color=cRaw!70!white, line width=0.95pt, dashdotted, mark=+, mark size=1.45pt, mark options={solid}] coordinates {(20,187.91491) (40,7368.0698) (80,8271779.1) (120,7.2100125e+09) (160,5.8836651e+12)};
+\addlegendentry{Stage $\kappa_2(K_{\mathrm{raw}})$}
+\addplot[color=cStd, line width=0.95pt, solid, mark=*, mark size=1.45pt, mark options={solid}] coordinates {(20,22.245795) (40,58.041486) (80,500.20774) (120,1336.1911) (160,5271.3133)};
+\addlegendentry{Std $\kappa_2(K_{\mathrm{card}})$}
+\addplot[color=cPost, line width=0.95pt, solid, mark=square*, mark size=1.45pt, mark options={solid}] coordinates {(20,13.59107) (40,30.226946) (80,186.15753) (120,551.59574) (160,2050.3571)};
+\addlegendentry{Post $\kappa_2(K_{\mathrm{card}})$}
+\addplot[color=cStage, line width=0.95pt, solid, mark=triangle*, mark size=1.45pt, mark options={solid}] coordinates {(20,13.909285) (40,24.644001) (80,169.49338) (120,648.77411) (160,2432.296)};
+\addlegendentry{Stage $\kappa_2(K_{\mathrm{card}})$}
+\addplot[color=cGuard, line width=0.95pt, dashed, mark=triangle*, mark size=1.45pt, mark options={solid, rotate=180}] coordinates {(20,13.888064) (40,32.506579) (80,162.60756) (120,560.78748) (160,2708.7872)};
+\addlegendentry{Q-DEIM+ex $\kappa_2(K_{\mathrm{card}})$}
+\addplot[black!55, dashed, line width=0.7pt, forget plot] coordinates {(15,1e16) (165,1e16)};
+\node[anchor=north east, font=\tiny, text=black!65, fill=white, inner sep=1pt] at (axis cs:163,4.5e15) {FP64 Cholesky limit};
+\nextgroupplot[
+  title={(c) Interpolation stability (L1)},
+  ylabel={Independent-probe $\widetilde\Lambda_n(Z)$},
+  ymin=0, ymax=68,
+  ytick={0,10,20,30,40,50,60},
+  legend style={
+    at={(0.54,-0.27)}, anchor=north, legend columns=2,
+    font=\scriptsize, column sep=3pt, row sep=-1pt, /pgfplots/legend image post style={scale=0.58}
+  },
+]
+\addplot[draw=none, fill=cStd!15!white, forget plot] coordinates {(20,4.1031387) (40,6.3012751) (80,20.049917) (120,33.843643) (160,46.04136) (160,64.963262) (120,45.72523) (80,24.582839) (40,7.1185712) (20,5.5774554)} -- cycle;
+\addplot[draw=none, fill=cPost!15!white, forget plot] coordinates {(20,3.0226505) (40,6.1377793) (80,9.7872711) (120,18.080216) (160,25.723287) (160,33.254859) (120,22.661615) (80,13.443638) (40,6.920113) (20,3.7564362)} -- cycle;
+\addplot[draw=none, fill=cStage!15!white, forget plot] coordinates {(20,3.2805804) (40,5.9714462) (80,9.6801765) (120,16.523345) (160,26.612461) (160,38.850782) (120,25.207822) (80,13.398493) (40,7.7146723) (20,3.6892431)} -- cycle;
+\addplot[draw=none, fill=cQdeim!15!white, forget plot] coordinates {(20,3.3079243) (40,7.0638155) (80,11.854499) (120,19.677852) (160,26.241961) (160,37.887948) (120,24.528061) (80,14.653706) (40,8.0365298) (20,4.4353384)} -- cycle;
+\addplot[draw=none, fill=cGuard!15!white, forget plot] coordinates {(20,3.147856) (40,6.6165192) (80,11.327034) (120,16.025896) (160,25.318431) (160,37.588776) (120,23.127063) (80,14.065744) (40,7.8013104) (20,3.9879748)} -- cycle;
+\addplot[color=cStd, line width=1.0pt, dashed, mark=*, mark size=1.5pt, mark options={solid}] coordinates {(20,4.7685718) (40,6.7193421) (80,23.127472) (120,37.226835) (160,54.726843)};
+\addlegendentry{Standard EIM}
+\addplot[color=cPost, line width=1.0pt, solid, mark=square*, mark size=1.5pt, mark options={solid}] coordinates {(20,3.53503) (40,6.7745127) (80,10.961128) (120,18.821567) (160,27.831179)};
+\addlegendentry{Post-S-EIM}
+\addplot[color=cStage, line width=1.0pt, solid, mark=triangle*, mark size=1.5pt, mark options={solid}] coordinates {(20,3.3582081) (40,6.6879224) (80,10.655146) (120,17.745653) (160,31.311343)};
+\addlegendentry{Stage-S-EIM}
+\addplot[color=cQdeim, line width=1.0pt, dotted, mark=diamond*, mark size=1.5pt, mark options={solid}] coordinates {(20,3.5097256) (40,7.4811326) (80,12.988822) (120,22.159369) (160,33.664428)};
+\addlegendentry{Q-DEIM}
+\addplot[color=cGuard, line width=1.0pt, dashdotted, mark=triangle*, mark size=1.5pt, mark options={solid, rotate=180}] coordinates {(20,3.3720028) (40,7.0672498) (80,11.928844) (120,20.526253) (160,35.011951)};
+\addlegendentry{Q-DEIM + exch.}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

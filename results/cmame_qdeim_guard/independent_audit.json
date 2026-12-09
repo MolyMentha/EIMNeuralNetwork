@@ -1,0 +1,6 @@
+{
+  "endpoint_norms": 40,
+  "svd_qdeim_pivot_reconstructions": 20,
+  "exact_rational_witnesses": 8,
+  "max_relative_reconstructed_error": 1.9036336568694127e-16
+}

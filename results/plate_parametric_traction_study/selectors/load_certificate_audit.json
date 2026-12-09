@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "certified_operators": 175,
+  "rtol": 0.0001,
+  "design_sha256": "831f47704c39dfdcafcc840326f10b3256590c91f3e2f1309c2e866ca7464a4c",
+  "operators_sha256": "ab57cfa054c82e7631543a62fc8c48d58a1ef84ba938ac51233db7516d12a849",
+  "source_sha256": "855a958d4e0b7fb9f4a75b593293c7913f112ee9a3854452cfc6511b21bc9d90",
+  "result_sha256": "512e8ae9fb941a1d073150e4b0ef25446574eaad1875327792cd43e99a4bf002",
+  "interval_covered": [
+    -1,
+    1
+  ],
+  "physical_quantity": "scalar applied traction readout (not stress, FEM, or KM potential)",
+  "max_lambda_relative_width": 9.989319880610026e-05,
+  "max_entry_relative_width": 9.91808089052526e-05,
+  "max_inverse_residual_upper": 1.3505943169112884e-06,
+  "min_final_cells": 174,
+  "max_final_cells": 2878
+}

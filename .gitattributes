@@ -1,0 +1,10 @@
+# Keep byte-for-byte hashes of historical code, CSV files and checkpoints.
+# Do not let a Windows checkout silently renormalize the sealed records.
+* -text
+*.eps binary
+*.mat binary
+*.npz binary
+*.npy binary
+*.png binary
+*.pdf binary
+*.gz binary

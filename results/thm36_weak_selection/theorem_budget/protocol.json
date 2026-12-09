@@ -1,0 +1,103 @@
+{
+  "physical_domain": "[0,1]",
+  "physical_representation": "piecewise linear on 7 exact rational knots; supremum evaluated exactly at knots",
+  "parameter_domain": "[0,1]",
+  "parameter_law": "uniform; fresh IID per step",
+  "kappa": 1,
+  "p": 1,
+  "r0": 1,
+  "L": 14,
+  "n": 6,
+  "zeta": "1/20",
+  "tau": "21/20",
+  "theta": [
+    "4/5",
+    "9/10"
+  ],
+  "replicates_per_arm": 1600,
+  "seed_root": 36471313,
+  "proposed_batches": [
+    "eighth",
+    "quarter",
+    "eq_3_13",
+    "a_priori_eq_3_13"
+  ],
+  "width": "1/14",
+  "centers": [
+    "0",
+    "1/6",
+    "1/3",
+    "1/2",
+    "2/3",
+    "5/6"
+  ],
+  "scales": [
+    "1",
+    "41/50",
+    "13/20",
+    "13/25",
+    "2/5",
+    "31/100"
+  ],
+  "peak_values": [
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "41/50",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "-41/50",
+      "13/20",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "-41/50",
+      "-13/20",
+      "13/25",
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "-41/50",
+      "-13/20",
+      "-13/25",
+      "2/5",
+      "0"
+    ],
+    [
+      "-1",
+      "-41/50",
+      "-13/20",
+      "-13/25",
+      "-2/5",
+      "31/100"
+    ],
+    [
+      "1",
+      "41/50",
+      "13/20",
+      "13/25",
+      "2/5",
+      "31/100"
+    ]
+  ],
+  "exact_entropy_check": "C[0,1] real-valued, epsilon lower by crosspolytope volume and delta>=1, pi>3",
+  "zero_batch_residual": "record as failed run; do not resample or discard",
+  "independence": "replicates/arms use distinct reproducible streams"
+}

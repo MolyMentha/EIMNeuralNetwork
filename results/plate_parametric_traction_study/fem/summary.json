@@ -1,0 +1,27 @@
+{
+  "archive": "PlateHole_KM_StrictStandardRandomizedEIM_P3AFEM100k_N100_DictN2_Crand1_nu03_p3afem100k_results.mat",
+  "archive_sha256": "c28f7a651502c130852faadbf42230c3299285e244aa1b35689e448eb8706fb4",
+  "source_sha256": "2364de2c8900610075721e032b24c430600b0a6ddd45a6fb896a0bf108800cc2",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "geometry": "[-1,1]^2 minus radius-.2 disk",
+  "arc_radians": [
+    1.0471975511965976,
+    2.0943951023931953
+  ],
+  "loads": "top (0,g(x)); bottom and hole free; sides u=(+/-1,0)",
+  "stress": "mean signed t^T sigma t; 1/(theta1-theta0) integration on true circle",
+  "E": 1.0,
+  "nu": 0.3,
+  "kinematics": "plane strain, no body force",
+  "refinement": "red-green mark all edges of triangles with centroid radius<.60 or y>.65; project hole midpoints to r=.2",
+  "refinement_baseline_difference": 0.005491374675861138,
+  "reference_is_continuum": false,
+  "refinement_direct_profile_qoi_differences": [
+    0.005468698534295324,
+    0.004845053953282719,
+    0.00397988538522176,
+    0.005262429666557544,
+    0.005223900006703808
+  ]
+}

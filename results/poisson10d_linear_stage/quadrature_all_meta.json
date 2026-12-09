@@ -1,0 +1,113 @@
+{
+  "rank": 240,
+  "fresh_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "fixed_paths": 2,
+  "random_paths": 30,
+  "targets": [
+    "rational_mixture",
+    "sine_product"
+  ],
+  "no_refit": true,
+  "rankings": {
+    "rational_mixture/relL2": {
+      "primary": [
+        "linear_A0p5",
+        "linear_A2",
+        "linear_A8",
+        "tensor3",
+        "tensor2"
+      ],
+      "refined": [
+        "linear_A0p5",
+        "linear_A2",
+        "linear_A8",
+        "tensor3",
+        "tensor2"
+      ],
+      "unchanged": true,
+      "seeds_with_unchanged_order_among_three_A": 8
+    },
+    "rational_mixture/relH1": {
+      "primary": [
+        "linear_A0p5",
+        "linear_A2",
+        "linear_A8",
+        "tensor3",
+        "tensor2"
+      ],
+      "refined": [
+        "linear_A0p5",
+        "linear_A2",
+        "linear_A8",
+        "tensor3",
+        "tensor2"
+      ],
+      "unchanged": true,
+      "seeds_with_unchanged_order_among_three_A": 9
+    },
+    "sine_product/relL2": {
+      "primary": [
+        "tensor3",
+        "linear_A8",
+        "linear_A0p5",
+        "linear_A2",
+        "tensor2"
+      ],
+      "refined": [
+        "tensor3",
+        "linear_A8",
+        "linear_A0p5",
+        "linear_A2",
+        "tensor2"
+      ],
+      "unchanged": true,
+      "seeds_with_unchanged_order_among_three_A": 7
+    },
+    "sine_product/relH1": {
+      "primary": [
+        "tensor3",
+        "linear_A8",
+        "linear_A2",
+        "linear_A0p5",
+        "tensor2"
+      ],
+      "refined": [
+        "tensor3",
+        "linear_A8",
+        "linear_A2",
+        "linear_A0p5",
+        "tensor2"
+      ],
+      "unchanged": true,
+      "seeds_with_unchanged_order_among_three_A": 8
+    }
+  },
+  "primary_sobol": [
+    32768,
+    40101
+  ],
+  "refined_sobol": [
+    65536,
+    99101
+  ],
+  "workers": 2,
+  "blas_threads_per_worker": 1,
+  "blocksize": 512,
+  "quadrature_check_sha256": "bd16c4dd085f2b7bf075ccd9e94466eb5dcfcc5eb979ba7aeb9e55df26649390",
+  "files_sha256": {
+    "quadrature_all_seeds.csv": "5393988f3768de13865fa0134901d002e2318f85422fbbd3157d499579822d55",
+    "quadrature_all_summary.csv": "f5a74e85dbb63fadb675686ed2ff41d6b3c7e8541adea8b966c67f6ad45ac5d5"
+  },
+  "source_sha256": "7b939e60695cc2606845dc3927b56074fb293bd36127b212f6c44e07f0cf9a1a"
+}

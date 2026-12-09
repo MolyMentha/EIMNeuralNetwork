@@ -1,0 +1,21 @@
+{
+  "device": "cuda",
+  "seeds": [
+    101
+  ],
+  "ranks": [
+    80,
+    160
+  ],
+  "epochs": 2000,
+  "lbfgs_steps": 200,
+  "elapsed_seconds": 254.0,
+  "p2_afem_triangles": 60664,
+  "p2_afem_dofs": 121921,
+  "p2_afem_quad_points": 424648,
+  "p2_afem_energy_norm": 0.46268325679563727,
+  "p2_afem_energy": -0.1070378980595241,
+  "p2_afem_rel_estimator": 0.002110705967630359,
+  "p2_afem_l2_sq": 0.02074370952203112,
+  "p2_afem_h1_sq": 0.2140757961190482
+}

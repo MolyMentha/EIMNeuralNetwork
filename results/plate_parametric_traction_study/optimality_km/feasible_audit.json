@@ -1,0 +1,10 @@
+{
+  "spaces": 20,
+  "distinct_ordered_pole_arrays": 14,
+  "operator_pairs": 50,
+  "candidate_count": 2048,
+  "requested_relative_width": 0.002,
+  "source_script_sha256": "3fbd2e4484a68dc1653379e511fdc01c6d16bfc8d258374427b94656a439675f",
+  "frozen_operator_bounds_sha256": "1a742ed39c7f01d411aa155feb6d91d48d302c027691936718b5e0a08fb813f0",
+  "candidate_array_sha256": "8c7679c9a1faef1ff18bad9ff39d4b7d44b736d083149257f35cf9f2ef792d2a"
+}

@@ -1,0 +1,66 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize,
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-2pt},
+    legend style={font=\scriptsize, draw=none, fill=none, cells={anchor=west}},
+    axis line style={line width=0.6pt, black!80},
+    tick style={line width=0.5pt, black!75},
+    major grid style={line width=0.35pt, black!12},
+    minor grid style={line width=0.25pt, black!6},
+    grid=major,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis on top,
+  }
+}
+\definecolor{cEim}{RGB}{0,114,178}
+\definecolor{cCnn}{RGB}{0,158,115}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.75cm},
+  width=6.6cm, height=4.6cm,
+  ymode=log,
+  yminorticks=false,
+  xlabel={Complex atoms / neurons $n$},
+  xtick={10,20,40,60,80},
+  xmin=7, xmax=83,
+  grid=major,
+]
+\nextgroupplot[
+  title={(a) Relative $L^2$ error},
+  ylabel={Relative $L^2$ error},
+  ymin=2.5e-3, ymax=7e-2,
+  ytick={0.003,0.005,0.01,0.02,0.05},
+  yticklabels={0.003,0.005,0.01,0.02,0.05},
+  legend pos=north east,
+  legend style={font=\scriptsize, /pgfplots/legend image post style={scale=0.70}},
+]
+\addplot[draw=none, fill=cEim!16!white, forget plot] coordinates {(10,0.051447084) (20,0.028209247) (40,0.01151205) (60,0.0057769143) (80,0.0031569591) (80,0.0034500063) (60,0.0061584379) (40,0.012307741) (20,0.036116244) (10,0.059281685)} -- cycle;
+\addplot[draw=none, fill=cCnn!16!white, forget plot] coordinates {(10,0.048206051) (20,0.028191589) (40,0.010509305) (60,0.0053358855) (80,0.003088105) (80,0.0035725257) (60,0.006103055) (40,0.012180336) (20,0.029826549) (10,0.052887982)} -- cycle;
+\addplot[color=cEim, line width=1.15pt, mark=diamond*, mark size=1.8pt, mark options={solid}] coordinates {(10,0.054335299) (20,0.03121435) (40,0.011728686) (60,0.0058793722) (80,0.0032672888)};
+\addlegendentry{EIM--Ritz}
+\addplot[color=cCnn, line width=1.15pt, mark=*, mark size=1.8pt, mark options={solid}] coordinates {(10,0.050160233) (20,0.028893864) (40,0.011651101) (60,0.0056783887) (80,0.0034431163)};
+\addlegendentry{CauchyNN--Deep Ritz}
+\nextgroupplot[
+  title={(b) Relative $|H^1|$ seminorm},
+  ylabel={Relative $|H^1|$ error},
+  ymin=1.1e-2, ymax=1.6e-1,
+  ytick={0.015,0.02,0.03,0.05,0.1},
+  yticklabels={0.015,0.02,0.03,0.05,0.1},
+]
+\addplot[draw=none, fill=cEim!16!white, forget plot] coordinates {(10,0.12179393) (20,0.069986204) (40,0.036552611) (60,0.02216255) (80,0.013561314) (80,0.014950489) (60,0.023414324) (40,0.039015967) (20,0.08584586) (10,0.13342176)} -- cycle;
+\addplot[draw=none, fill=cCnn!16!white, forget plot] coordinates {(10,0.11306907) (20,0.068278032) (40,0.033921244) (60,0.020890222) (80,0.013891677) (80,0.015330205) (60,0.023045296) (40,0.038035825) (20,0.070676825) (10,0.12515983)} -- cycle;
+\addplot[color=cEim, line width=1.15pt, mark=diamond*, mark size=1.8pt, mark options={solid}] coordinates {(10,0.12631545) (20,0.075926812) (40,0.037482186) (60,0.022445152) (80,0.01407918)};
+\addplot[color=cCnn, line width=1.15pt, mark=*, mark size=1.8pt, mark options={solid}] coordinates {(10,0.11937032) (20,0.068735213) (40,0.036739963) (60,0.021641266) (80,0.014593093)};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

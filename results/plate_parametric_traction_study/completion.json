@@ -1,0 +1,33 @@
+{
+  "status": "complete_verified",
+  "operators": 175,
+  "realizations_per_seed": 128,
+  "test_profiles": 231,
+  "levels": 2,
+  "ranks": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40
+  ],
+  "case_rows": 80850,
+  "noise_rows": 1400,
+  "traction_certificates": 175,
+  "scalar_KM_certificates": 50,
+  "extra_direct_fem_solves": 116,
+  "outputs_sha256": {
+    "data\\operators.json": "ab57cfa054c82e7631543a62fc8c48d58a1ef84ba938ac51233db7516d12a849",
+    "data\\case_errors.csv": "788d12c1882c0db4c2e3eed9412cff5002956fed18894aa421731c2b9187b861",
+    "data\\by_operator.csv": "1051ee290cc098cdad6080b34599dcf86c58163be6bf4eacbb5105931b2156ce",
+    "data\\noise.csv": "9b737db7518393102c7ab36b5ac3308aa7190d00800c28b5776236c4c5544b3e",
+    "data\\references.csv": "fb3c3ae37193b5c4350ee245653d793705a21e197462f9854394dd9d4249aa30",
+    "data\\summary_medians.csv": "4e2bcbc6932c6f3416e408b492b94d80a80939e88a93969052dfd7eed8d6c305",
+    "selectors\\load_certificate.csv": "512e8ae9fb941a1d073150e4b0ef25446574eaad1875327792cd43e99a4bf002",
+    "certificate\\data_final\\continuous_bounds.csv": "81b85e9c741fa75db74e92fa2497dfe627123419727c635f7a151b58d97fb6a0",
+    "fem\\full_response_checks.json": "09da04b33e9056786eecc887a444df53562941e88f564ba92d53d0d5b3086a68",
+    "RESULTS_ZH.md": "75ab740cfa44b56f4a7d48bd8ae7aa6b24ee16afdef8873bb7bc8d9e3c39a08f"
+  }
+}

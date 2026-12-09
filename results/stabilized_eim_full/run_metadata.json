@@ -1,0 +1,7 @@
+{
+  "quick": false,
+  "numpy": "2.4.4",
+  "n_metric_rows": 320,
+  "n_noise_rows": 4000,
+  "n_grid_rows": 12
+}

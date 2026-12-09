@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "analytic_one_node_exact": "272/9",
+  "actual_cases": [
+    {
+      "seed": 1,
+      "n": 5,
+      "method": "standard",
+      "quantity": "lambda",
+      "independent_lower_witness": 1.3093242224301926,
+      "cert_lower": 1.309323411650765,
+      "cert_upper": 1.309451513131892
+    },
+    {
+      "seed": 1,
+      "n": 5,
+      "method": "standard",
+      "quantity": "max_cardinal",
+      "independent_lower_witness": 1.031283108154079,
+      "cert_lower": 1.0312830945104494,
+      "cert_upper": 1.031379786469125
+    },
+    {
+      "seed": 2,
+      "n": 30,
+      "method": "post",
+      "quantity": "lambda",
+      "independent_lower_witness": 2.092057667773907,
+      "cert_lower": 2.0920575090011955,
+      "cert_upper": 2.0922627109567093
+    },
+    {
+      "seed": 2,
+      "n": 30,
+      "method": "post",
+      "quantity": "max_cardinal",
+      "independent_lower_witness": 1.0365111247826553,
+      "cert_lower": 1.0365109516179356,
+      "cert_upper": 1.0365833843264238
+    },
+    {
+      "seed": 3,
+      "n": 20,
+      "method": "stage",
+      "quantity": "lambda",
+      "independent_lower_witness": 1.8036184475526251,
+      "cert_lower": 1.8036182159921692,
+      "cert_upper": 1.8037501865171004
+    },
+    {
+      "seed": 3,
+      "n": 20,
+      "method": "stage",
+      "quantity": "max_cardinal",
+      "independent_lower_witness": 1.029019545810123,
+      "cert_lower": 1.029019129277573,
+      "cert_upper": 1.029121143740642
+    },
+    {
+      "seed": 4,
+      "n": 40,
+      "method": "qdeim",
+      "quantity": "lambda",
+      "independent_lower_witness": 2.377354082104526,
+      "cert_lower": 2.377352413883477,
+      "cert_upper": 2.3775639679461307
+    },
+    {
+      "seed": 4,
+      "n": 40,
+      "method": "qdeim",
+      "quantity": "max_cardinal",
+      "independent_lower_witness": 1.0089036724063276,
+      "cert_lower": 1.0089020066683323,
+      "cert_upper": 1.0089844794088914
+    },
+    {
+      "seed": 5,
+      "n": 40,
+      "method": "srrqr",
+      "quantity": "lambda",
+      "independent_lower_witness": 2.1771332152187997,
+      "cert_lower": 2.177131813766559,
+      "cert_upper": 2.1773358555829603
+    },
+    {
+      "seed": 5,
+      "n": 40,
+      "method": "srrqr",
+      "quantity": "max_cardinal",
+      "independent_lower_witness": 1.0144266501673407,
+      "cert_lower": 1.0144250394340157,
+      "cert_upper": 1.014509307532999
+    }
+  ],
+  "certificate_csv_sha256": "512e8ae9fb941a1d073150e4b0ef25446574eaad1875327792cd43e99a4bf002"
+}

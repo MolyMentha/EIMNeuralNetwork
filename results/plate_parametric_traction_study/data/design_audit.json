@@ -1,0 +1,10 @@
+{
+  "operators": 175,
+  "test": 231,
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "protocol": "397f2df7aa149192f87f69fbd69eb65ea2c881f912cf475f854a7186f9d4db4a",
+  "selectors": "6f6ed5e7750a65c1c738b25681e9a1b18fbd8d3b3bffe3741604d1a549a23330",
+  "design": "831f47704c39dfdcafcc840326f10b3256590c91f3e2f1309c2e866ca7464a4c",
+  "operators_sha256": "ab57cfa054c82e7631543a62fc8c48d58a1ef84ba938ac51233db7516d12a849"
+}

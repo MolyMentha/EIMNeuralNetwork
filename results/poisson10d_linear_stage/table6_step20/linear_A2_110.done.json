@@ -1,0 +1,11 @@
+{
+  "source_checkpoint_sha256": "dcf3edde6e3925f8b13bd8cd6c085c1c140e462010f76a2e8439f3c0acad7a42",
+  "source_script_sha256": "78db9b0eeee9a170480d97230bd812fc0424644bb6069959357e17f527a3302e",
+  "source_checkpoint": "D:\\CodexProjects\\EIM_PDE 2\\results\\poisson10d_linear_stage\\linear_A2_110.npz",
+  "no_selection_rerun": true,
+  "control_max_relative_difference": 3.552713678800501e-15,
+  "sha256": {
+    "linear_A2_110.npz": "80f3743372afd4965e777d98b0400d9501abbfa0f0435af244d7e33e2e045a7a",
+    "linear_A2_110_raw.csv": "db02de29b6ccdbdd2e6fac372439b5af87d1f63a60fd6124d521a6ce936a7caa"
+  }
+}

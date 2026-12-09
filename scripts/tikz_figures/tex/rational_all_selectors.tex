@@ -1,0 +1,68 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize,
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-2pt},
+    legend style={font=\scriptsize, draw=none, fill=none, cells={anchor=west}},
+    axis line style={line width=0.6pt, black!80},
+    tick style={line width=0.5pt, black!75},
+    major grid style={line width=0.35pt, black!12},
+    minor grid style={line width=0.25pt, black!6},
+    grid=major,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis on top,
+  }
+}
+\definecolor{cStd}{RGB}{89,89,89}
+\definecolor{cStage}{RGB}{0,104,168}
+\definecolor{cQdeim}{RGB}{204,102,0}
+\definecolor{cGuard}{RGB}{130,44,99}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.6cm},
+  width=6.6cm, height=4.8cm,
+  ymode=log,
+  yminorticks=true,
+  yminorgrids=true,
+  xlabel={$n$},
+  xtick={5,10,15,20,25,30,35,40,45,50},
+  xmin=3, xmax=52,
+]
+\nextgroupplot[
+  ylabel={$\widetilde{\Lambda}_n$},
+  ytick={1,10},
+  ymin=1, ymax=25,
+  legend to name=ratleg,
+  legend columns=4,
+  legend style={column sep=6pt, /tikz/every even column/.append style={column sep=8pt}},
+]
+\addplot[color=cStd, line width=1.1pt, solid, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,2.2614232) (10,4.4962176) (15,6.4299787) (20,7.967157) (25,8.9301577) (30,10.704751) (40,13.4265) (50,17.400416)};
+\addlegendentry{Standard EIM}
+\addplot[color=cStage, line width=1.1pt, solid, mark=triangle*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,1.9879796) (10,3.2303558) (15,4.0447105) (20,5.3859611) (25,5.5299725) (30,6.6814202) (40,7.8819258) (50,9.1373473)};
+\addlegendentry{Stage-S-EIM}
+\addplot[color=cQdeim, line width=1.1pt, dashed, mark=diamond*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,2.0283636) (10,3.105585) (15,4.4045726) (20,6.2254572) (25,6.4251808) (30,8.3039964) (40,9.3150082) (50,13.144807)};
+\addlegendentry{Q-DEIM}
+\addplot[color=cGuard, line width=1.1pt, dashdotted, mark=pentagon*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,2.0283636) (10,3.0667605) (15,4.3344175) (20,5.6913877) (25,5.9101193) (30,7.778056) (40,8.4165908) (50,12.21254)};
+\addlegendentry{Q-DEIM + safeguard}
+\nextgroupplot[
+  ylabel={$\|f-\Pi_n f\|_{L^2}/\|f\|_{L^2}$},
+  ytick={0.1,1},
+  ymin=0.06, ymax=1.2,
+]
+\addplot[color=cStd, line width=1.1pt, solid, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,0.80396866) (10,0.37284095) (15,0.2000213) (20,0.14557726) (25,0.11792237) (30,0.12013323) (40,0.12317548) (50,0.11246945)};
+\addplot[color=cStage, line width=1.1pt, solid, mark=triangle*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,0.70871383) (10,0.3300014) (15,0.22213676) (20,0.13606878) (25,0.1019406) (30,0.099460412) (40,0.096058268) (50,0.08221839)};
+\addplot[color=cQdeim, line width=1.1pt, dashed, mark=diamond*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,0.7354548) (10,0.36513452) (15,0.18629167) (20,0.12992798) (25,0.11354515) (30,0.093753564) (40,0.098790766) (50,0.090550356)};
+\addplot[color=cGuard, line width=1.1pt, dashdotted, mark=pentagon*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(5,0.7354548) (10,0.36513452) (15,0.18141687) (20,0.12982029) (25,0.11354515) (30,0.093374756) (40,0.098790766) (50,0.087656691)};
+\end{groupplot}
+\node[anchor=south, yshift=6pt] at ($(group c1r1.north)!0.5!(group c2r1.north)$) {\ref{ratleg}};
+\end{tikzpicture}
+\end{document}

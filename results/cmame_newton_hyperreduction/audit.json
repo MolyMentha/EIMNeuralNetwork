@@ -1,0 +1,29 @@
+{
+  "complete": true,
+  "seed_count": 5,
+  "total_raw_rows": 6000,
+  "operator_count": 75,
+  "fom_references": 40,
+  "full_galerkin_rows": 200,
+  "independent_newton_replays": 450,
+  "worst_absolute_metric_discrepancy": 1.1934317249717719e-11,
+  "worst_relative_jacobian_fd_error": 1.659260183918866e-11,
+  "worst_fom_residual": 1.3551382495084128e-13,
+  "worst_probe_norm_difference": 1.7319479184152442e-13,
+  "pod_median_rms": {
+    "l2": 0.003048162700138628,
+    "energy": 0.02227850485619519
+  },
+  "exact_pod_iters": 6.0,
+  "reference_refinement_rms": {
+    "mesh_l2": 6.665760771662637e-05,
+    "mesh_energy": 0.012049580682534868
+  },
+  "hashes": {
+    "protocol.json": "bfdc89fe157c1592226979a72c9cf3d95c4b40839c245b8290218aae3c00bbb5",
+    "run.py": "4430d4ae69dc6c784330075dfc7e76a776f7d2188aaba1551c50bd86b1947309",
+    "nodes.json": "92743817b50ccdff068413d13f96b3a766a2420b0107bd8999ff72f1c317eee6",
+    "raw.csv": "bdf1c2096f70b1884fb87fb476fbbc9e235b1825c23271cf9118c1a32e662b11",
+    "summary.csv": "166f57bf3a742099978b38f759a25dd39d0ee14f342d978403c841d0553c2f62"
+  }
+}

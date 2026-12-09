@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "raw_rows_checked": 8000,
+  "operator_rows_checked": 100,
+  "fom_cases_checked": 40,
+  "hrom_independent_resolves": 400,
+  "max_fom_equilibrium_residual": 5.235254813113224e-12,
+  "max_fom_fd_tangent_rel_err": 4.228133207586011e-09,
+  "max_hrom_fd_tangent_rel_err": 3.924572851895835e-09,
+  "max_operator_lambda_discrepancy": 0.0,
+  "max_interpolation_identity_error": 1.7750155658325568e-13,
+  "max_guard_cardinal_violation": 0.0,
+  "max_qdeim_orthogonality_error": 3.2474528969149656e-15,
+  "max_hrom_resolve_l2_discrepancy": 1.1306233727026438e-13,
+  "max_hrom_resolve_h1_discrepancy": 1.2102818747194988e-13
+}

@@ -1,0 +1,9 @@
+{
+  "seed": 107,
+  "mode": "linear_A8",
+  "sha256": {
+    "linear_A8_107_raw.csv": "3f701bf6be3128068815868ff20337fec23457531dd2139a4323051b66d02831",
+    "linear_A8_107_steps.csv": "cb52b9a9e8aa94bdbf6f8e333c2e63178936fd02f3281153ab783b82e668fd74",
+    "linear_A8_107.npz": "a0c07b1650bdb9dd53e7c406999c862e346f403e877e9d0aed82fd95b1df3206"
+  }
+}

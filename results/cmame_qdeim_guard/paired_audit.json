@@ -1,0 +1,18 @@
+{
+  "relative_diff_max": 1.9532689877214406e-11,
+  "control_metric_checks": 1400,
+  "source_input_sha256": {
+    "rational": "40dd1a6b594d2c982f4d074044f2d76f655c87de0955ea058bc1496c9bb65ad2",
+    "noise": "230ebaf45f1bb39674b485a950b29f7aa58429289501c52608af934bfa87d68f"
+  },
+  "source_script_sha256": {
+    "run_stabilized_eim_core_experiments.py": "cb1399e6ae85c7a053e201cf3738de0a921f356f5472cc66137710a6f3c9481e",
+    "run_stabilized_eim_adversarial_noise.py": "05d2b9b901f9d6577748b5a8e0b95c9160fc15c1c50515f40bc2bec94b546870",
+    "stabilized_eim_exchange.py": "c825af90d88403370a23ec37f83f6f82bc8d844029a7cfaca4379ee12442ef01"
+  },
+  "observations": 520,
+  "seed_count": 10,
+  "orthogonality_max": 1.8767931456926894e-15,
+  "numpy": "2.4.4",
+  "scipy": "1.17.1"
+}

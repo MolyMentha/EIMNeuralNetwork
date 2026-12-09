@@ -1,0 +1,9 @@
+case,method,theta,L_g,sigma,gamma,q_fraction,q,rho_fraction,rho,target_failure,actual_required_n,exact_gamma_sufficient_n,a_priori_stage_sufficient_n
+narrow_first,standard,0.8,100,1,4,1/250,0.004,1/2000,0.0005,0.05,748,5992,
+narrow_first,standard,0.9,100,1,4,1/500,0.002,1/4000,0.00025,0.05,1497,11983,
+narrow_first,guarded,0.8,100,3/5,2,38/625,0.0608,3/5000,0.0006,0.05,48,4993,7739
+narrow_first,guarded,0.9,100,3/5,2,3/100,0.03,3/10000,0.0003,0.05,99,9986,15478
+broad_first,standard,0.8,60,1,4,3/50,0.06,1/1200,0.0008333333333333334,0.05,49,3595,
+broad_first,standard,0.9,60,1,4,3/100,0.03,1/2400,0.0004166666666666667,0.05,99,7190,
+broad_first,guarded,0.8,60,3/5,2,2/125,0.016,1/1000,0.001,0.05,186,2996,4644
+broad_first,guarded,0.9,60,3/5,2,1/500,0.002,1/2000,0.0005,0.05,1497,5992,9287

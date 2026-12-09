@@ -1,0 +1,9 @@
+{
+  "seed": 107,
+  "mode": "linear_A0p5",
+  "sha256": {
+    "linear_A0p5_107_raw.csv": "9e94512de9ecc92d70dedd3cc7616e96f4d0f02dd37dd55a851d5035174c9884",
+    "linear_A0p5_107_steps.csv": "4aa38504646c2a8565fed2eb4ddc3e0f8170b5b5d13d391dfb806205d5f523ff",
+    "linear_A0p5_107.npz": "ea305eba8e252f92268f52c4e44e876ea96143bd6802205fe218874b21e980d8"
+  }
+}

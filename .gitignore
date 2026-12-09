@@ -1,0 +1,29 @@
+# Local state and secrets
+.env
+.env.*
+!.env.example
+.latex-codex/
+.codex/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Disposable runs and local build state
+results/github_smoke/
+results/release_validation/
+tmp/
+output/
+*.log
+*.aux
+*.blg
+*.out
+*.spl
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+paper/*-eps-converted-to.pdf
+paper/*.bbl

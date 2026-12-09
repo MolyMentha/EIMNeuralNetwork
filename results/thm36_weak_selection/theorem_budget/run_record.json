@@ -1,0 +1,14 @@
+{
+  "rows": 76800,
+  "paths": 12800,
+  "python": "3.14.5",
+  "numpy": "2.4.4",
+  "distinct_interpolants": 80,
+  "sha256": {
+    "run.py": "312fad96a728abb73c4156764dcf6cd1462ee0abf29a116f6568d2bdaf13d7fd",
+    "protocol.json": "6ed87b5bfd76ed6089691f61d9aa9c80156e10064ef6628fe6a3239177bf2f73",
+    "steps.csv.gz": "c0a0779c17eca182d47b25bdc3426cd358364388f832a64ed3592fbd8cdcf767",
+    "paths.csv": "8afc094052886c405518f095b3ddf3a858125f2a0cbf261f158b3d39f7d46ed5",
+    "summary.csv": "0c764e82f16170ab8f63fadac79010f223758b8a12ca5317ec8a98fdff799dcb"
+  }
+}

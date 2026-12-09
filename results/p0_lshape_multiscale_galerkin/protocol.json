@@ -1,0 +1,37 @@
+{
+  "problem": "L-shaped Poisson -Delta u = 1 on (-1,1)^2 \\ ([0,1]x[-1,0]), u=0 on dOmega",
+  "reference": "Pure adaptive P2 AFEM (P2AFEMReference.mat)",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "ranks": [
+    20,
+    40,
+    80,
+    120,
+    160
+  ],
+  "tau": 1.05,
+  "rcond_svd": 1e-13,
+  "n_sigma": 1813,
+  "n_probe": 6043,
+  "n_quad_train": 33708,
+  "p2_afem_triangles": 60664,
+  "p2_afem_dofs": 121921,
+  "p2_afem_quad_points": 424648,
+  "p2_afem_energy_norm": 0.46268325679563727,
+  "p2_afem_energy": -0.1070378980595241,
+  "p2_afem_rel_estimator": 0.002110705967630359,
+  "p2_afem_l2_sq": 0.02074370952203112,
+  "p2_afem_h1_sq": 0.2140757961190482,
+  "elapsed_seconds": 159.98
+}

@@ -1,0 +1,996 @@
+% !TeX program = pdflatex
+% Manuscript draft prepared for Computer Methods in Applied Mechanics and Engineering (CMAME).
+\documentclass[preprint,3p,11pt]{elsarticle}
+\journal{Computer Methods in Applied Mechanics and Engineering}
+\biboptions{numbers,sort&compress}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{booktabs,array,multirow}
+\usepackage{bm,mathrsfs}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcounter{algorithm}[section]
+\renewcommand{\thealgorithm}{\thesection.\arabic{algorithm}}
+\newcommand{\algstep}[1]{\par\noindent\hangindent=2em\hangafter=0 #1\par}
+\newcommand{\algsubstep}[1]{\par\noindent\hangindent=3.5em\hangafter=0 #1\par}
+
+\newenvironment{siamalgorithm}[2][!tbp]{%
+  \begin{figure}[#1]%
+  \refstepcounter{algorithm}%
+  \normalsize\normalfont
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{1pt}%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \hrule height 0.8pt\vspace{3pt}%
+  \noindent\textbf{Algorithm \thealgorithm}\ \textnormal{#2}\par
+  \vspace{3pt}\hrule height 0.4pt\vspace{4pt}%
+}{%
+  \par\vspace{3pt}\hrule height 0.8pt%
+  \end{figure}%
+}
+
+\newcommand{\bD}{\mathbb{D}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\sL}{\mathscr{L}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\PostSEIM}{\mathrm{Post\text{-}S\text{-}EIM}}
+\newcommand{\StageSEIM}{\mathrm{Stage\text{-}S\text{-}EIM}}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{A stage-wise empirical interpolation method with applications to PDEs}
+
+% Only author order is confirmed. Other metadata intentionally omitted.
+\author{Yuwen Li}
+\author{Yupeng Wang}
+\author{Guozhi Zhang}
+
+\begin{abstract}
+We propose a stabilized empirical interpolation method (S-EIM) based on determinant-increasing single-point exchanges and establish a unified convergence theory for deterministic and randomized feature selection. Relaxing node nestedness guarantees finite termination for every $\tau>1$ and the unconditional linear Lebesgue bound $\Lambda_n\leq\tau n$ on compact domains without altering the trial space or online measurement count $n$; moreover, the worst-case linear order $n$ is sharp over general $n$-dimensional spaces. Linear Lebesgue control gives deterministic entropy-based convergence estimates. For separated rational dictionaries with $p$ analytic parameters, the deterministically selected space retains the $e^{-c n^{1/p}}$ width rate in $H^m$ under complex-neighborhood selection, compared with $e^{-c n^{1/(p+1)}}$ from the convex-hull entropy estimate. For fixed $p$, fresh uniform batches of size $\lceil Ak\rceil$ at stage $k$ retain the same exponent at any prescribed rank with high probability. No fixed fraction of the global residual maximum is required at every stage. Applying the resulting offline feature spaces and stabilized cardinal bases to least-squares and Ritz--Galerkin PDE discretizations, we validate interpolation stability, accuracy, and algebraic conditioning across rational interpolation, singular L-shaped and ten-dimensional Poisson problems, nonlinear diffusion, and perforated-plate linear elasticity.
+\end{abstract}
+
+\begin{keyword}
+empirical interpolation method \sep Lebesgue constant \sep maximum-volume point exchange \sep entropy number \sep randomized feature selection \sep least-squares and Ritz--Galerkin PDE solvers \sep computational mechanics
+\end{keyword}
+\end{frontmatter}
+
+%% =========================================================================
+\section{Introduction}\label{sec:introduction}
+%% =========================================================================
+
+The Reduced Basis Method (RBM) and feature-based spectral discretizations are widely used for parametric Partial Differential Equations (PDEs) in mechanics and physics \citep{HesthavenRozzaStamm2016}. As a model problem on a bounded physical domain $\Omega\subset\mathbb{R}^d$ with a compact parameter set $\cP\subset\mathbb{R}^p$, consider the elliptic boundary-value problem
+\begin{align}\label{eq:intro-pde}
+-\nabla\cdot(a_\mu\nabla u_\mu) + b_\mu u_\mu &= f \quad\text{in }\Omega,\\
+u_\mu &= 0 \quad\text{on }\partial\Omega,
+\end{align}
+where $a_\mu,b_\mu$ are uniformly positive and bounded over $\Omega$. The online efficiency of RBMs relies on an affine parameter separation of the coefficients, i.e.
+\begin{align*}
+a_\mu(x) &= a_0(x) + \sum_{j=1}^J \theta_j(\mu)a_j(x),\\ 
+b_\mu(x) &= b_0(x) + \sum_{m=1}^M \omega_m(\mu)b_m(x),
+\end{align*}
+so that parameter-independent matrices can be preassembled offline. As such affine decompositions are rarely available in non-affine or nonlinear PDE models, the Empirical Interpolation Method (EIM) \citep{BarraultMadayNguyen2004} was introduced to approximate parameter-dependent families such as $\{a_\mu\}_{\mu\in\cP}$ and $\{b_\mu\}_{\mu\in\cP}$ uniformly by affinely separable interpolants. In parallel, greedy and randomized EIMs also select compact, boundary-conforming rational and neural feature spaces offline without PDE-loss parameter gradients \citep{RvachevSheiko1995,GopalTrefethen2019,SukumarSrivastava2022,Siegel2023,LiLi2025REIM}, bridging nonlinearly trained physics-informed or rational neural networks \citep{EYu2018DeepRitz,Raissi2019PINN,Boulle2020RationalNN} and unscreened random feature methods (RFM / LocELM) \citep{RahimiRecht2007RandomFeatures,DongLi2021LocELM,ChenChiEYang2022RFM}.
+
+In the literature, classical EIM \citep{BarraultMadayNguyen2004} has been extended to variants such as magic points \citep{MadayNguyenPateraPau2009}, Discrete EIM (DEIM) \citep{ChaturantabutSorensen2010}, and Generalized EIM (GEIM) in Banach spaces \citep{MadayMulaPateraYano2015,MadayMulaTurinici2016}. However, existing convergence estimates for EIM---whether in terms of Kolmogorov $n$-widths \citep{MadayMulaTurinici2016} or metric entropy numbers \citep{Li2025EIM,LiSiegel2024}---all remain conditional on the Lebesgue constant $\Lambda_n$ of the empirical interpolation operator $\Pi_n$. Because classical EIM keeps both the trial spaces and interpolation nodes nested without revisiting earlier nodes, $\Lambda_n$ obeys only the sharp worst-case exponential bound $\Lambda_n\leq 2^n-1$ \citep[Appendix~A]{MadayNguyenPateraPau2009}. This exponential growth obstructs unconditional convergence rates, inflates residuals in randomized dictionary selection \citep{CohenDahmenDeVoreNichols2020,ParkXuXu2024}, and degrades algebraic conditioning in downstream PDE solves. On finite grids $\Sigma\subset\Omega$, matrix selectors such as Q-DEIM \citep{DrmacGugercin2016,PeherstorferDrmacGugercin2020}, strong rank-revealing QR (strong RRQR) \citep{GuEisenstat1996}, and local maximum-volume (maxvol) selection \citep{Goreinov2010GoodSubmatrix,MikhalevOseledets2018} improve discrete stability on a fixed basis, but do not stabilize stagewise greedy selection directly on continuous domains.
+
+In this paper, we present a stabilized Empirical Interpolation Method (S-EIM) based on determinant-increasing single-point exchanges, formulated as a stagewise greedy algorithm ($\StageSEIM$, Algorithm~\ref{alg:stage}). Unlike classical EIM, our S-EIM relaxes node nestedness while preserving nested interpolation spaces $X_n$, thus providing unconditional linear growth of the Lebesgue constant of the EIM interpolation operator 
+\[
+\Lambda_n \leq \widetilde\Lambda_n \leq \tau n.
+\]
+ Moreover, we show that this linear order $\mathcal{O}(n)$ is globally sharp over general $n$-dimensional subspaces, which indicates that the S-EIM achieves the quasi-optimality in the sense of Lebesgue constant.
+
+Compared to classical EIM and fixed-grid matrix selectors, S-EIM operates directly on continuous domains, can guard existing selectors such as Q-DEIM, and unlocks unconditional convergence guarantees. Following the entropy framework in \citep{Li2025EIM}, substituting $\Lambda_n\leq\tau n$ removes the conditional Lebesgue factor and yields the unconditional estimate
+\[
+\sup_{f\in\bD}\|f-\Pi_{n-1}f\|_X \lesssim_\tau n^2\,\delta_{X,n}(n!V_n)^{\frac{1}{n}}\varepsilon_n(\cK_X(\bD))_X,
+\]
+where $V_n=\pi^{\frac{n}{2}}/\Gamma(\frac{n}{2}+1)$, $\delta_{X,n}$ is the supremal Banach--Mazur distance to $\ell_2^n$, and $\varepsilon_n(\cK_X(\bD))_X$ is the $n$th dyadic entropy number of the closed absolutely convex hull $\cK_X(\bD)$. For a bounded holomorphic map of $p$ uniform parameters, a polynomial Remez argument shows that fresh batches of $\lceil Ak\rceil$ candidates at stage $k$ suffice to retain the analytic width exponent with high probability, without depending on the unknown maximum residual (Theorem~\ref{thm:randomized-seim}). For separated rational dictionaries, transferring a common analytic snapshot width directly under linear Lebesgue control preserves the full exponent $1/p$ in $H^m$ under complex-neighborhood selection---improving over the $1/(p+1)$ convex-hull entropy exponent in \citep{LiLi2025REIM} and upgrading one-parameter rational EIM from conditional $e^{-\beta n^{1/2}}$ decay to unconditional pure exponential $e^{-c' n}$ convergence. In PDE discretizations, decoupling offline S-EIM feature screening from linear LSQ or Ritz--Galerkin solves---and assembling Galerkin matrices in the stabilized cardinal basis---simultaneously improves algebraic conditioning and avoids nonlinear PDE-loss training.
+
+Throughout this paper, $C$ denotes a positive generic constant independent of $n$ and the functions considered, $A\lesssim B$ means $A\leq CB$ ($\lesssim_\tau$ indicates $\tau$-dependence), $A\simeq B$ means $A\lesssim B\lesssim A$, $\mathbb{N}_+:=\{1,2,\ldots\}$, and $\mathbb{N}_0:=\{0,1,2,\ldots\}$. The rest of this paper is organized as follows. In Section~\ref{sec:method}, we present the stabilized empirical interpolation methods ($\PostSEIM$ and $\StageSEIM$) and analyze their finite termination, linear Lebesgue stability, and sharpness. Section~\ref{sec:theory} is devoted to unconditional entropy-based convergence rates, linear-budget randomized selection for analytic dictionaries, and direct width estimates for separated rational spaces. In Section~\ref{sec:numerics}, we outline the boundary-conforming PDE discretization framework and report numerical experiments on interpolation stability and PDE solvers. Section~\ref{sec:conclusion} concludes the paper.
+
+%% =========================================================================
+\section{Stabilized empirical interpolation methods}\label{sec:method}
+%% =========================================================================
+
+\subsection{Classical EIM and point-exchange stabilization}\label{sec:setting}\label{sec:determinant}\label{sec:algorithms}
+
+Throughout this paper, let $\Omega\subset\mathbb{R}^d$ be a bounded domain and $X:=L^\infty(\Omega)$ equipped with $\|v\|_\infty:=\max_{x\in\Omega}|v(x)|$. Given a compact dictionary $\bD\subset X$, for example, $\{a_\mu:\mu\in\cP\}$ or $\{b_\mu:\mu\in\cP\}$ in \eqref{eq:intro-pde}, the classical EIM initializes $X_0=\{0\}$, $\Pi_0=0$, and at step $n$ greedily selects a function $f_n\in\bD$ and an interpolation point $x_n\in\Omega$ via
+\[
+f_n\in\arg\max_{f\in\bD}\|f-\Pi_{n-1}f\|_\infty, \qquad
+r_n := f_n - \Pi_{n-1}f_n, \qquad
+x_n\in\arg\max_{x\in\Omega}|r_n(x)|,
+\]
+setting $X_n:=\operatorname{span}\{f_1,\ldots,f_n\}$ and $g_n:=r_n/r_n(x_n)$. More generally, for any $n$-dimensional subspace $X_n\subset X$ with basis $\phi_1,\ldots,\phi_n$ and unisolvent points $x_1,\ldots,x_n\in\Omega$ (i.e., $B(\bm x):=(\phi_j(x_i))_{1\leq i,j\leq n}$ is nonsingular), introducing the cardinal basis $(h_1,\ldots,h_n):=(\phi_1,\ldots,\phi_n)B(\bm x)^{-1}$ ($h_i(x_j)=\delta_{ij}$) gives the empirical interpolation operator
+\begin{equation}\label{eq:interpolant}
+\Pi_n f = f(x_1)h_1 + \cdots + f(x_n)h_n, \qquad f\in X,
+\end{equation}
+with Lebesgue constants (for $S\subset\Omega$)
+\begin{equation}\label{eq:lebesgue}
+\widetilde\Lambda_n(S) := \sup_{x\in S}\sum_{i=1}^n |h_i(x)|, \qquad
+\widetilde\Lambda_n := \widetilde\Lambda_n(\Omega), \qquad
+\Lambda_n := \|\Pi_n\|_{X\to X} \leq \widetilde\Lambda_n.
+\end{equation}
+
+In classical EIM, keeping both the subspaces $X_n$ and the interpolation nodes $\{x_i\}_{i=1}^n$ nested prevents revising earlier nodes as $X_n$ grows, yielding only the sharp worst-case bound \citep[Appendix~A]{MadayNguyenPateraPau2009}
+\begin{equation}\label{eq:exp-bound}
+\Lambda_n \leq 2^n - 1,
+\end{equation}
+which obstructs convergence estimates depending on $\Lambda_n$ (e.g., \citep{MadayMulaTurinici2016,Li2025EIM,LiWang2026PODGreedy}). On the other hand, \eqref{eq:lebesgue} implies $\Lambda_n\leq\widetilde\Lambda_n\leq n\max_{1\leq i\leq n}\|h_i\|_\infty$. Relaxing node nestedness while keeping $X_n$ fixed leads to our point-exchange stabilization procedure ($\PostSEIM$) in Algorithm~\ref{alg:post}.
+
+\begin{siamalgorithm}[t]{Point Exchange Stabilized Method}\label{alg:post}
+Input: interpolation basis $\left\{h_i\right\}_{i=1}^n$, unisolvent nodes $\left\{x_i\right\}_{i=1}^n\subset\Omega$, and a threshold $\tau>1$;\par
+\textbf{While} $\max_{1\leq i\leq n}\|h_i\|_\infty > \tau$\par
+\algstep{Step 1: select $j\in\{1,\ldots,n\}$ and $y_j\in\Omega$ such that}
+\[
+|h_j(y_j)| = \max_{1\leq i\leq n}\max_{y\in\Omega}|h_i(y)|;
+\]
+\algstep{Step 2: let}
+\[
+\begin{aligned}
+&\widehat h_j := h_j/h_j(y_j),\\
+&\widehat h_i := h_i - h_i(y_j)\widehat h_j,\quad i\neq j;
+\end{aligned}
+\]
+\algstep{Step 3: set $(h_1,\ldots,h_n):=(\widehat h_1,\ldots,\widehat h_n)$ and $x_j=y_j$;}
+\textbf{EndWhile}\par
+Output: the stabilized basis $\left\{h_i\right\}_{i=1}^n$ and unisolvent points $\left\{x_i\right\}_{i=1}^n$.
+\end{siamalgorithm}
+
+\begin{theorem}\label{thm:main}
+Let $\Omega$ be a compact metric space, $X_n\subset C(\Omega)$ an $n$-dimensional subspace, and $\{h_i^{(0)}\}_{i=1}^n$ the cardinal basis associated with unisolvent nodes $\{x_i^{(0)}\}_{i=1}^n\subset\Omega$. For any $\tau>1$, Algorithm~\ref{alg:post} terminates after at most $n\log\widetilde\Lambda_n^{(0)}/\log\tau$ exchanges and outputs nodes satisfying
+\begin{equation}\label{eq:linear-bound}
+\max_{1\leq i\leq n}\|h_i\|_\infty \leq \tau, \qquad \Lambda_n \leq \widetilde\Lambda_n \leq \tau n,
+\end{equation}
+where $\widetilde\Lambda_n^{(0)}:=\sup_{x\in\Omega}\sum_{k=1}^n|h_k^{(0)}(x)|$.
+\end{theorem}
+\begin{proof}
+Let $\{h_i^{(s)}\}_{i=1}^n$ and $\{x_i^{(s)}\}_{i=1}^n$ be the basis and unisolvent nodes after $s$ exchanges ($h_i^{(s)}(x_\ell^{(s)})=\delta_{\ell i}$), and set $(h_1^{(s)},\ldots,h_n^{(s)})=(h_1^{(0)},\ldots,h_n^{(0)})T_s$ with $T_0=I_n$. Step~2 yields $T_{s+1}=T_s E_s$, where
+\[
+E_s e_j = h_j^{(s)}(y_j)^{-1}e_j, \qquad
+E_s e_i = e_i - \frac{h_i^{(s)}(y_j)}{h_j^{(s)}(y_j)}e_j \quad (i\neq j).
+\]
+Thus $\det E_s = h_j^{(s)}(y_j)^{-1}$, and hence
+\begin{equation}\label{eq:determinant-identity}
+|\det(T_{s+1}^{-1})| = |h_j^{(s)}(y_j)|\,|\det(T_s^{-1})| > \tau|\det(T_s^{-1})|.
+\end{equation}
+Evaluating $(h_1^{(s)},\ldots,h_n^{(s)})=(h_1^{(0)},\ldots,h_n^{(0)})T_s$ at $\{x_\ell^{(s)}\}_{\ell=1}^n$ gives $T_s^{-1}=\bigl(h_k^{(0)}(x_\ell^{(s)})\bigr)_{1\leq\ell,k\leq n}$, so
+\[
+\|T_s^{-1}\|_\infty = \max_{1\leq\ell\leq n}\sum_{k=1}^n |h_k^{(0)}(x_\ell^{(s)})| \leq \widetilde\Lambda_n^{(0)}.
+\]
+By \eqref{eq:determinant-identity} and $|\det(T_s^{-1})|\leq\|T_s^{-1}\|_\infty^n$, we obtain
+\[
+\tau^s < |\det(T_s^{-1})| \leq \|T_s^{-1}\|_\infty^n \leq \bigl(\widetilde\Lambda_n^{(0)}\bigr)^n, \qquad s\geq 1.
+\]
+Hence $s\leq n\log\widetilde\Lambda_n^{(0)}/\log\tau<\infty$, and \eqref{eq:linear-bound} follows upon termination.
+\end{proof}
+
+\begin{remark}\label{rem:tau-one}
+On a finite candidate set $\Sigma\subset\Omega$, Algorithm~\ref{alg:post} terminates finitely even for $\tau=1$: there are at most $\binom{|\Sigma|}{n}$ unordered $n$-point subsets, each exchange strictly increases $|\det(T_s^{-1})|$, and no subset can repeat, yielding $\widetilde\Lambda_n(\Sigma)\leq n$.
+\end{remark}
+
+Embedding Algorithm~\ref{alg:post} into the greedy loop gives stabilized EIM ($\StageSEIM$, Algorithm~\ref{alg:stage}).
+
+\begin{siamalgorithm}[t]{Stabilized Empirical Interpolation Method}\label{alg:stage}
+Input: a compact dictionary $\bD\subset L^\infty(\Omega)$, an integer $N\geq 1$, and a threshold $\tau>1$;\par
+Initialization: let $X_0=\{0\}$ and $\Pi_0:L^\infty(\Omega)\to X_0$ be the zero map;\par
+\textbf{For} $n = 1 : N$\par
+\algstep{Step 1: select $f_n\in\bD$ such that}
+\[
+\|r_n\|_\infty := \|f_n-\Pi_{n-1}f_n\|_\infty = \max_{f\in\bD}\|f-\Pi_{n-1}f\|_\infty;
+\]
+\algstep{Step 2: construct $X_n := \operatorname{span}\{f_1,\ldots,f_n\}$;}
+\algstep{Step 3: select $x_n\in\Omega$ such that}
+\[
+|r_n(x_n)| = \max_{x\in\Omega}|r_n(x)|;
+\]
+\algstep{Step 4: let $g_n:=r_n/r_n(x_n)$ and $B_n:=(g_j(x_i))_{1\leq i,j\leq n}$, the interpolation basis is $(h_1,\ldots,h_n):=(g_1,\ldots,g_n)B^{-1}$;}
+\algstep{Step 5: apply Algorithm \ref{alg:post} to $\left\{h_i\right\}_{i=1}^n$ and $\left\{x_i\right\}_{i=1}^n$;}
+\algstep{Step 6: define the interpolation $\Pi_n:L^{\infty}(\Omega)\to X_n$ as}
+\[
+\begin{aligned}
+&\Pi_n f = c_1 f_1 + \cdots + c_n f_n,\\
+&(c_1,\ldots,c_n)^\top := B_n^{-1}\bigl(f(x_1^{(n)}),\ldots,f(x_n^{(n)})\bigr)^\top;
+\end{aligned}
+\]
+\textbf{EndFor}\par
+Output: the empirical interpolation $\Pi_N:L^\infty(\Omega)\to X_N$.
+\end{siamalgorithm}
+
+Under practical assumptions \citep{BarraultMadayNguyen2004}, Algorithm~\ref{alg:stage} is well-defined and satisfies the following: (i) $B_n$ is nonsingular (and lower triangular with unit diagonal when Step~5 is omitted); (ii) $g_1,\ldots,g_n$ is a basis of $X_n$; (iii) $x_1,\ldots,x_n$ are unisolvent on $X_n$, and thus $\Pi_n^2=\Pi_n$. Step~6 ensures that $\Pi_n$ is an interpolation based on the degrees of freedom
+\[
+(\Pi_n f)(x_i) = f(x_i), \qquad i = 1, 2, \ldots, n, \quad f\in X.
+\]
+Moreover, Step~5 transforms $\{h_i\}_{i=1}^n$ via invertible linear operations, preserving $\operatorname{span}\{h_1,\ldots,h_n\}=X_n$, and Theorem~\ref{thm:main} directly yields $\Lambda_n\leq\widetilde\Lambda_n\leq\tau n$.
+
+\subsection{Sharpness of S-EIM}\label{sec:bad-example}
+
+The following proposition shows that the linear order $n$ in Theorem~\ref{thm:main} is sharp globally while quantifying fixed-space suboptimality.
+
+\begin{proposition}\label{prop:sharp-order}
+For an $n$-dimensional subspace $V\subset C(\Omega)$ and a unisolvent $n$-point set $Y\subset\Omega$, let $\Lambda(V,Y):=\|\Pi_{V,Y}\|_{X\to X}$ and $\Lambda_\star(V;\Omega):=\inf_Y\Lambda(V,Y)$ over all unisolvent $n$-point sets $Y\subset\Omega$. Over all compact metric spaces $\Omega$ and $n$-dimensional subspaces $V\subset C(\Omega)$,
+\begin{equation}\label{eq:sharp-sup}
+\sup_{\Omega,\,V}\Lambda_\star(V;\Omega) = n.
+\end{equation}
+On individual spaces, however, for every $n=2^k\geq 4$ there exist $(\Omega,V,\bD)$ on which both ordinary-EIM-initialized $\PostSEIM$ and $\StageSEIM$ (for any $\tau\geq 1$) output a node set $Y$ satisfying
+\begin{equation}\label{eq:sharp-subopt}
+\frac{\Lambda(V,Y)}{\Lambda_\star(V;\Omega)} \geq \frac{n}{4}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $\Phi=(\phi_1,\ldots,\phi_n)$ be a basis of $V\subset C(\Omega)$ and $B(\bm x):=(\phi_j(x_i))_{1\leq i,j\leq n}$. Inductively, if $d_{k-1}:=\det(\phi_j(x_i))_{1\leq i,j\leq k-1}\neq 0$, cofactor expansion along row $k$ gives
+\[
+\det(\phi_j(x_i))_{1\leq i,j\leq k}\big|_{x_k=x}
+= \sum_{j=1}^{k-1}c_j\phi_j(x) + d_{k-1}\phi_k(x) \not\equiv 0,
+\]
+yielding $x_k\in\Omega$ with $d_k\neq 0$. By compactness of $\Omega$, there exists $\bm x^\star=(x_1^\star,\ldots,x_n^\star)$ attaining
+\[
+|\det B(\bm x^\star)| = \max_{x_1,\ldots,x_n\in\Omega}|\det B(x_1,\ldots,x_n)| > 0.
+\]
+For $Y^\star:=\{x_1^\star,\ldots,x_n^\star\}$ and $(h_1,\ldots,h_n):=\Phi B(\bm x^\star)^{-1}$, replacing $x_i^\star$ by any $x\in\Omega$ yields $\widetilde{\bm x}$ with $B(\widetilde{\bm x})B(\bm x^\star)^{-1}=T_1^{-1}$, so \eqref{eq:determinant-identity} and maximality give
+\[
+|h_i(x)| = \frac{|\det B(\widetilde{\bm x})|}{|\det B(\bm x^\star)|} \leq 1, \qquad \forall x\in\Omega,\ 1\leq i\leq n.
+\]
+Hence $\Lambda_\star(V;\Omega)\leq\Lambda(V,Y^\star)\leq n$, so $\sup_{\Omega,V}\Lambda_\star(V;\Omega)\leq n$.
+
+Conversely, take $\Omega:=\{1,\ldots,n+1\}$ (discrete metric) and $V:=\{v\in C(\Omega):\sum_{j=1}^{n+1}v(j)=0\}$. For any $n$-point set $Y\subset\Omega$ with $\{j_0\}:=\Omega\setminus Y$, the cardinal basis satisfies $h_i(j)=\delta_{ij}$ ($j\in Y$) and $h_i(j_0)=-1$, so
+\[
+(\Pi_{V,Y}f)(j) = \sum_{i\in Y} f(i)h_i(j) =
+\begin{cases}
+f(j), & j\in Y,\\
+-\sum_{i\in Y} f(i), & j=j_0,
+\end{cases}
+\qquad \forall f\in C(\Omega).
+\]
+Setting $f_0:=\mathbf{1}_Y$ ($\|f_0\|_\infty=1$) yields
+\[
+n = \bigl|(\Pi_{V,Y}f_0)(j_0)\bigr|
+\leq \|\Pi_{V,Y}\|_{X\to X}
+\leq \max_{j\in\Omega}\sum_{i\in Y}|h_i(j)| = n.
+\]
+Thus $\Lambda(V,Y)=n$ for all $Y$, proving $\Lambda_\star(V;\Omega)=n$ and \eqref{eq:sharp-sup}.
+
+\emph{Proof of \eqref{eq:sharp-subopt}.}
+For $n=2^k\geq 4$, take $\Omega:=\{1,\ldots,2n\}$ (discrete metric) and the Sylvester Hadamard matrix $H\in\{-1,1\}^{n\times n}$ ($H^\top H=nI_n$, $H^{-1}=\frac{1}{n}H^\top$). Define
+\[
+A := \begin{pmatrix} I_n \\[3pt] \tfrac{1}{2}H \end{pmatrix} \in \mathbb{R}^{2n\times n}, \qquad
+\phi_j(i) := A_{ij}, \qquad
+\bD := \{\phi_1,\ldots,\phi_n\}, \qquad
+V := \operatorname{span}(\bD).
+\]
+At stage $m\in\{1,\ldots,n\}$ of standard EIM or Algorithm~\ref{alg:stage} ($\tau\geq 1$), suppose inductively that the selected indices $J_{m-1}=\{j_1,\ldots,j_{m-1}\}\subset\{1,\ldots,n\}$ yield $x_r^{(m-1)}=j_r$, $B_{m-1}=I_{m-1}$, and $h_r=\phi_{j_r}$ ($1\leq r\leq m-1$). Then
+\[
+\phi_j-\Pi_{m-1}\phi_j =
+\begin{cases}
+0, & j\in J_{m-1},\\
+\phi_j, & j\notin J_{m-1},
+\end{cases}
+\qquad
+\|\phi_j\|_\infty = |\phi_j(j)| = 1 > \tfrac{1}{2} = \max_{i>n}|\phi_j(i)|.
+\]
+Hence Step~1 selects $f_m=\phi_{j_m}$ ($j_m\notin J_{m-1}$) with $r_m=\phi_{j_m}$ and unique maximizer $x_m=j_m$, giving $B_m=I_m$, $h_r=\phi_{j_r}$, and $\max_{1\leq r\leq m}\|h_r\|_\infty=1\leq\tau$ (zero exchanges in Step~5 and in $\PostSEIM$). Thus both methods output $Y_1:=\{1,\ldots,n\}$.
+
+For any unisolvent $Y=\{y_1,\ldots,y_n\}\subset\Omega$ with $B_Y:=(\phi_j(y_r))_{1\leq r,j\leq n}$ and $C_Y:=AB_Y^{-1}$, we have $\Lambda(V,Y)=\max_{1\leq i\leq 2n}\sum_{r=1}^n |(C_Y)_{ir}|$. Taking $Y_1$ ($B_{Y_1}=I_n$, $C_{Y_1}=A$) and $Y_2:=\{n+1,\ldots,2n\}$ ($B_{Y_2}=\frac{1}{2}H$, $B_{Y_2}^{-1}=\frac{2}{n}H^\top$) yields
+\[
+\Lambda(V,Y_1) = \max\Bigl\{1,\frac{n}{2}\Bigr\} = \frac{n}{2}, \qquad
+C_{Y_2} = \begin{pmatrix} \tfrac{2}{n}H^\top \\[3pt] I_n \end{pmatrix}, \qquad
+\Lambda_\star(V;\Omega) \leq \Lambda(V,Y_2) = 2.
+\]
+Hence $\Lambda(V,Y_1)/\Lambda_\star(V;\Omega)\geq n/4$, which completes the proof.
+\end{proof}
+
+%% =========================================================================
+\section{Convergence analysis, randomized selection, and rational approximation}\label{sec:theory}
+%% =========================================================================
+
+For a bounded Lipschitz domain $\Omega\subset\mathbb{R}^d$, let $W^{s,p}(\Omega)$ ($s\geq 0$, $1\leq p\leq\infty$) denote the Sobolev space of order $s$, with $W^{0,p}(\Omega)=L^p(\Omega)$ and $H^m(\Omega):=W^{m,2}(\Omega)$ for $m\in\mathbb{N}_0$.
+
+\subsection{Unconditional convergence rates via metric entropy}\label{sec:prelim}\label{sec:entropy}
+
+Let $\bD\subset X$ be a compact dictionary in a Banach space $X$, and let
+\begin{equation}\label{eq:convex-hull}
+\cK_X(\bD) := \overline{\left\{\sum_{i=1}^N a_i v_i : N\in\mathbb{N}_+,\ v_i\in\bD,\ \sum_{i=1}^N |a_i|\leq 1\right\}}^{\,X}
+\end{equation}
+denote its closed absolutely convex hull (with $a_i\in\mathbb{R}$ or $\mathbb{C}$ according to the scalar field of $X$). For a compact set $A\subset X$, the $n$th \emph{dyadic metric entropy number} is
+\[
+\varepsilon_n(A)_X := \inf\bigl\{\varepsilon>0 : A\text{ is covered by }2^n\text{ balls in }X\text{ of radius }\varepsilon\bigr\}.
+\]
+Let $V_n := \pi^{\frac{n}{2}}/\Gamma(\frac{n}{2}+1)$ be the Euclidean unit-ball volume in $\mathbb{R}^n$, and let $\delta_{X,n} := \sup\{d_{\mathrm{BM}}(Y_n,\ell_2^n) : Y_n\subset X,\ \dim Y_n = n\}$ be the supremal Banach--Mazur distance to $\ell_2^n$ \citep{Wojtaszczyk2015}; in particular, $\delta_{X,n}=1$ for Hilbert spaces, $\delta_{X,n}\leq\sqrt{n}$ for general Banach spaces by John's theorem, and $\delta_{X,n}\leq n^{|\frac{1}{2}-\frac{1}{p}|}$ for $X=W^{s,p}(\Omega)$ ($1\leq p\leq\infty$, $s\geq 0$).
+
+We recall the entropy-based convergence estimate of \citep[Theorem~3.2]{Li2025EIM} (which extends directly to complex Banach spaces by viewing $X$ over $\mathbb{R}$, with $\delta_{X,n}\leq\sqrt{n}$).
+
+\begin{theorem}[Theorem~3.2 of \citep{Li2025EIM}]\label{thm:eim-cga}
+Let $\bD\subset X$ be compact in a Banach space $X$, and let $X_0\subset X_1\subset\cdots\subset X_n$ be nested subspaces with $X_0=\{0\}$ and $X_k=\operatorname{span}\{f_1,\ldots,f_k\}$. If $f_k\in\bD$ satisfies the weak greedy condition $\dist_X(f_k,X_{k-1})\geq\alpha_k\sup_{f\in\bD}\dist_X(f,X_{k-1})$ ($\alpha_k\in(0,1]$, $1\leq k\leq n$), then
+\begin{equation}\label{eq:weak-greedy-thm}
+\sup_{f\in\bD}\dist_X(f,X_{n-1}) \leq (\alpha_1\cdots\alpha_n)^{-\frac{1}{n}}\delta_{X,n}(n!V_n)^{\frac{1}{n}}\varepsilon_n(\cK_X(\bD))_X.
+\end{equation}
+In particular, for empirical interpolation operators $\Pi_k:X\to X_k$ with $\gamma_k:=\|I-\Pi_k\|_{X\to X}\leq 1+\Lambda_k$ ($\gamma_0:=1$),
+\begin{equation}\label{eq:eim-cga-thm}
+\sup_{f\in\bD}\|f-\Pi_{n-1}f\|_X \leq \gamma_{n-1}\bigl(\gamma_1\cdots\gamma_{n-1}\bigr)^{\frac{1}{n}}\delta_{X,n}(n!V_n)^{\frac{1}{n}}\varepsilon_n(\cK_X(\bD))_X.
+\end{equation}
+\end{theorem}
+
+Combining Theorem~\ref{thm:eim-cga} with the linear Lebesgue bound of Theorem~\ref{thm:main} removes the exponential obstruction \eqref{eq:exp-bound} and immediately yields unconditional convergence rates.
+
+\begin{corollary}\label{cor:entropy-rates}
+Assume that $\Lambda_k\lesssim_\tau k$ for $1\leq k\leq n-1$ (guaranteed unconditionally for Algorithm~\ref{alg:stage} in $C(\Omega)$ by Theorem~\ref{thm:main}, and for stabilized GEIM under the condition in Remark~\ref{rem:geim}). Then
+\begin{equation}\label{eq:entropy-cases}
+\begin{aligned}
+\sup_{f\in\bD}\|f-\Pi_{n-1}f\|_X
+&\lesssim_\tau n^2\,\delta_{X,n}(n!V_n)^{\frac{1}{n}}\varepsilon_n(\cK_X(\bD))_X \\
+&\lesssim_\tau
+\begin{cases}
+n^3\,\varepsilon_n(\cK_X(\bD))_X, & \text{general Banach space } X,\\
+n^{\frac{5}{2}+|\frac{1}{2}-\frac{1}{p}|}\,\varepsilon_n(\cK_X(\bD))_X, & X=W^{s,p}(\Omega),\ 1\leq p\leq\infty,\\
+n^{\frac{5}{2}}\,\varepsilon_n(\cK_X(\bD))_X, & \text{Hilbert space } X.
+\end{cases}
+\end{aligned}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Since $\gamma_k\leq 1+\Lambda_k\lesssim_\tau k+1$, Stirling's formula gives $((n-1)!)^{\frac{1}{n}}\lesssim n$ and $(n!V_n)^{\frac{1}{n}}\lesssim n^{\frac{1}{2}}$. Substituting these and $\delta_{X,n}\leq\sqrt{n}$ (Banach), $\delta_{W^{s,p},n}\leq n^{|\frac{1}{2}-\frac{1}{p}|}$, and $\delta_{X,n}=1$ (Hilbert) into \eqref{eq:eim-cga-thm} yields \eqref{eq:entropy-cases}.
+\end{proof}
+
+For a $d$-parameter smoothness-$\alpha$ dictionary $\bD=\{g_\mu:\mu\in\cP\subset\mathbb{R}^d\}$, $\varepsilon_n(\cK_X(\bD))_X\lesssim n^{-\frac{\alpha}{d}}$ in general Banach spaces and $\lesssim n^{-\frac{1}{2}-\frac{\alpha}{d}}$ in type-$2$ spaces such as $W^{s,p}(\Omega)$ ($2\leq p<\infty$) \citep{LiSiegel2024,Li2025EIM}, so Corollary~\ref{cor:entropy-rates} yields unconditional rates $O(n^{3-\frac{\alpha}{d}})$ (Banach), $O(n^{2+|\frac{1}{2}-\frac{1}{p}|-\frac{\alpha}{d}})$ ($W^{s,p}$, $2\leq p<\infty$), and $O(n^{2-\frac{\alpha}{d}})$ (Hilbert). For analytic or rational dictionaries with $\varepsilon_n(\cK_X(\bD))_X\lesssim e^{-cn^{\beta}}$ ($\beta>0$) \citep{LiLi2025REIM}, the polynomial prefactor is absorbed into the exponent, whereas $2^n-1$ can overwhelm sub-exponential decay.
+
+\begin{remark}[Extension to generalized EIM in Banach spaces]\label{rem:geim}
+Point-exchange stabilization extends directly to generalized EIM (GEIM) \citep{MadayMulaPateraYano2015,MadayMulaTurinici2016} in a general Banach space $X$ by replacing point evaluations with a compact collection of functionals $\cM\subset X'$ satisfying $\sup_{\ell\in\cM}\|\ell\|_{X'}\leq C_{\cM}<\infty$ and $\beta_n\|v\|_X\leq\sup_{\ell\in\cM}|\ell(v)|$ ($\forall v\in X_n$, $\beta_n>0$). Exchanging a selected functional $\ell_i\in\cM$ whenever $\sup_{\ell\in\cM}|\ell(h_i)|>\tau$ ($\tau>1$) increases $|\det(T_s^{-1})|$ by at least $\tau$ per swap, terminates finitely by compactness of $\cM$, and yields $\|\Pi_n\|_{X\to X}\leq C_{\cM}\tau n/\beta_n$. Consequently, whenever $C_{\cM}/\beta_k$ is uniformly bounded, Corollary~\ref{cor:entropy-rates} applies directly in Banach, Sobolev, and Hilbert spaces.
+\end{remark}
+
+\subsection{Randomized dictionary selection under stabilized Lebesgue control}\label{sec:randomized}
+
+For continuous multidimensional dictionaries $\bD=\{g_\mu:\mu\in\cP\}\subset C(\Omega)$, exhaustive maximization in Step~1 of Algorithm~\ref{alg:stage} is replaced by an i.i.d.\ batch $\widehat\cP_n$ drawn from a probability measure $\pi$ on $\cP$ \citep{CohenDahmenDeVoreNichols2020,ParkXuXu2024} (Algorithm~\ref{alg:rand-stage}).
+
+\begin{siamalgorithm}[t]{Randomized Stagewise Stabilized Empirical Interpolation Method}\label{alg:rand-stage}
+Input: a dictionary $\bD=\{g_\mu:\mu\in\cP\}\subset C(\Omega)$, a probability measure $\pi$ on $\cP$, an integer $N\geq 1$, batch sizes $\{N_n\}_{n=1}^N\subset\mathbb{N}_+$, and a threshold $\tau>1$;\par
+Initialization: let $X_0=\{0\}$, $\bm x^{(0)}=\emptyset$, and $\Pi_0:C(\Omega)\to X_0$ be the zero map;\par
+\textbf{For} $n = 1 : N$\par
+\algstep{Step 1: draw $\widehat\cP_n=\{\mu_{n,1},\ldots,\mu_{n,N_n}\}$ i.i.d.\ from $\pi$, select $\mu_n\in\widehat\cP_n$ such that}
+\[
+\|r_n\|_\infty := \|g_{\mu_n}-\Pi_{n-1}g_{\mu_n}\|_\infty = \max_{\mu\in\widehat\cP_n}\|g_\mu-\Pi_{n-1}g_\mu\|_\infty,
+\]
+\algstep{and set $f_n:=g_{\mu_n}$;}
+\algstep{Step 2: construct $X_n = \operatorname{span}\{f_1,\ldots,f_n\}$;}
+\algstep{Step 3: select $x_n^{\mathrm{prov}}\in\Omega$ such that}
+\[
+|r_n(x_n^{\mathrm{prov}})| = \max_{x\in\Omega}|r_n(x)|;
+\]
+\algstep{Step 4: apply Algorithm~\ref{alg:post} to $(X_n,(\bm x^{(n-1)},x_n^{\mathrm{prov}}),\tau)$ to obtain stabilized nodes $\bm x^{(n)}=(x_1^{(n)},\ldots,x_n^{(n)})$ and let $B_n = (f_j(x_i^{(n)}))_{1\leq i,j\leq n}$;}
+\algstep{Step 5: define the interpolation $\Pi_n:C(\Omega)\to X_n$ as}
+\[
+\begin{aligned}
+&\Pi_n f = c_1 f_1 + \cdots + c_n f_n,\\
+&(c_1,\ldots,c_n)^\top := B_n^{-1}\bigl(f(x_1^{(n)}),\ldots,f(x_n^{(n)})\bigr)^\top;
+\end{aligned}
+\]
+\textbf{EndFor}\par
+Output: the randomized empirical interpolation $\Pi_N:C(\Omega)\to X_N$.
+\end{siamalgorithm}
+
+A first measure of parameter regularity on a compact metric space $\cP$ is the Lipschitz bound
+\begin{equation}\label{eq:dict-lip}
+\|g_\mu - g_\nu\|_X \leq L\|\mu-\nu\|, \qquad \forall \mu,\nu\in\cP.
+\end{equation}
+For the product-Cauchy dictionary on $\Omega=[0,1]^d$ with poles in $\cP=\Gamma_1\times\cdots\times\Gamma_d\subset\mathbb{C}^d$ at separation $\rho:=\min_{1\leq j\leq d}\operatorname{dist}(\Gamma_j,[0,1])>0$,
+\begin{equation}\label{eq:cauchy-iso}
+\phi_d(\bm w)(x) := \prod_{j=1}^d \frac{1}{x_j - w_j}, \qquad \bm w=(w_1,\ldots,w_d)\in\cP,
+\end{equation}
+induction on $d$ verifies \eqref{eq:dict-lip} explicitly.
+
+\begin{proposition}\label{prop:cauchy-lip}
+For \eqref{eq:cauchy-iso} with separation $\rho>0$, every $\bm w,\widehat{\bm w}\in\cP$ satisfies $\|\phi_d(\bm w)-\phi_d(\widehat{\bm w})\|_{L^\infty(\Omega)} \leq L_d\|\bm w-\widehat{\bm w}\|_\infty$ with $L_d := d\rho^{-d-1}$.
+\end{proposition}
+\begin{proof}
+For $d=1$, $|(x-w)^{-1}-(x-\widehat w)^{-1}|=|w-\widehat w|/|(x-w)(x-\widehat w)|\leq\rho^{-2}|w-\widehat w|$. For $d\geq 2$, writing $\bm w'=(w_1,\ldots,w_{d-1})$ and $x'=(x_1,\ldots,x_{d-1})$, the triangle inequality and induction hypothesis yield
+\begin{align*}
+|\phi_d(\bm w)(x)-\phi_d(\widehat{\bm w})(x)|
+&\leq |\phi_{d-1}(\bm w')(x')|\left|\frac{1}{x_d-w_d}-\frac{1}{x_d-\widehat w_d}\right|
+     + \frac{|\phi_{d-1}(\bm w')(x')-\phi_{d-1}(\widehat{\bm w}')(x')|}{|x_d-\widehat w_d|} \\
+&\leq \rho^{-(d-1)}\rho^{-2}|w_d-\widehat w_d|
+     + \rho^{-1}(d-1)\rho^{-d}\|\bm w'-\widehat{\bm w}'\|_\infty\\
+&\leq d\rho^{-d-1}\|\bm w-\widehat{\bm w}\|_\infty,
+\end{align*}
+which completes the proof.
+\end{proof}
+
+Multiplying by a fixed boundary factor $b_\Omega$ scales the Lipschitz constant in \eqref{eq:dict-lip} by at most $\|b_\Omega\|_\infty$. For analytically parametrized dictionaries, the next theorem shows that linear per-stage batch sizes $N_k\geq\lceil Ak\rceil$ ($O(n^2)$ total candidate evaluations through rank $n$) suffice to retain the analytic approximation rate under Algorithm~\ref{alg:rand-stage}.
+
+\begin{theorem}\label{thm:randomized-seim}
+Let $\bD=\{g_\mu:\mu\in[-1,1]^p\}\subset X=C(\Omega)$ (real or complex), and assume that $\mu\mapsto g_\mu$ admits a holomorphic extension to an open neighborhood $\mathcal{U}\subset\mathbb{C}^p$ of $[-1,1]^p$ (in $X$ or its complexification). Consider Algorithm~\ref{alg:rand-stage} with $\tau>1$ and fresh uniform batches of size $N_k\geq\lceil Ak\rceil$ ($A>0$) on $[-1,1]^p$, keeping $X_k$ fixed once $\bD\subset X_k$. Given any $\zeta\in(0,1)$, for every $n\geq 1$ it holds with probability at least $1-\zeta$ that
+\begin{equation}\label{eq:randomized-width}
+E_n := \sup_{g\in\bD}\dist_X(g,X_n) \leq C e^{-c n^{1/p}}, \qquad
+\sup_{g\in\bD}\|g-\Pi_n g\|_X \leq C e^{-c n^{1/p}},
+\end{equation}
+where the constants $C,c>0$ depend on $\bD,\mathcal{U},p,A,\tau,\zeta$ and are independent of $n$.
+\end{theorem}
+\begin{proof}
+By compactness of $[-1,1]^p\subset\mathcal{U}$, there exists $\varrho>1$ such that $\overline{\mathcal{E}_\varrho^p}\subset\mathcal{U}$, on which $\mu\mapsto g_\mu$ is bounded and holomorphic. Truncating its multivariate Chebyshev expansion at total degree $s$ gives an $X$-valued polynomial $G_s$ whose coefficients satisfy $\|c_{\bm\nu}\|_X\leq C_0\varrho^{-|\bm\nu|_1}$ (by Cauchy's integral formula) and span a subspace of dimension at most $\binom{p+s}{p}$. Counting $\binom{p+j-1}{p-1}$ multi-indices of degree $j$ yields $C_1,C_2,a_1,a_2>0$ such that
+\begin{equation}\label{eq:rand-analytic-proxy}
+\eta_s := \sup_{\mu}\|g_\mu-G_s(\mu)\|_X \leq C_1 e^{-a_1 s}, \quad
+d_r(\bD)_X := \inf_{\dim Y\leq r}\sup_{g\in\bD}\dist_X(g,Y) \leq C_2 e^{-a_2 r^{1/p}}.
+\end{equation}
+If $\bD\not\subset X_{k-1}$, picking $\ell\in X'$ vanishing on $X_{k-1}$ with $\ell|_{\bD}\not\equiv 0$ gives a non-identically-zero real-analytic component of $\mu\mapsto\ell(g_\mu)$, whose zero set has Lebesgue measure zero; hence a fresh uniform batch produces a nonzero pivot almost surely whenever $E_{k-1}>0$.
+
+Fix $n$ sufficiently large and set $J:=\{\lfloor n/2\rfloor+1,\ldots,n\}$, $h:=|J|$, $s:=\lceil n^{1/p}\rceil$, and
+\[
+\delta := \frac{2\log(n/\zeta)}{An} < 1, \qquad
+b := \operatorname{arcosh}\!\left(\frac{1+\delta^{1/p}}{1-\delta^{1/p}}\right), \qquad
+\beta := \tfrac{1}{2}e^{-sb}.
+\]
+For any nonzero $X$-valued polynomial $P$ of total degree at most $s$ on $[-1,1]^p$, choose $\mu^\star\in\arg\max_\mu\|P(\mu)\|_X$ and $\psi\in X'$ with $\|\psi\|_{X'}=1$ and $\psi(P(\mu^\star))=\|P(\mu^\star)\|_X$. Then $q(\mu):=\operatorname{Re}\psi(P(\mu))$ is a real polynomial of total degree at most $s$ satisfying $|q(\mu)|\leq\|P(\mu)\|_X$ and $\max_\mu|q(\mu)|=\max_\mu\|P(\mu)\|_X$. By the multivariate Remez inequality \citep{BrudnyiGanzburg1973}, any measurable $S\subset[-1,1]^p$ with uniform measure $\pi(S)\geq 1-\delta$ satisfies
+\[
+\max_{\mu\in[-1,1]^p}|q(\mu)|
+\leq T_s\!\left(\frac{1+\delta^{1/p}}{1-\delta^{1/p}}\right)\sup_{\mu\in S}|q(\mu)|
+= \cosh(sb)\sup_{\mu\in S}|q(\mu)|
+\leq e^{sb}\sup_{\mu\in S}|q(\mu)|.
+\]
+Taking $S:=\{\mu\in[-1,1]^p:\|P(\mu)\|_X<\beta\max_\nu\|P(\nu)\|_X\}$ would otherwise give $\max_\nu\|P(\nu)\|_X\leq e^{sb}\beta\max_\nu\|P(\nu)\|_X=\frac{1}{2}\max_\nu\|P(\nu)\|_X$; hence $\pi(\{\mu:\|P(\mu)\|_X\geq\beta\max_\nu\|P(\nu)\|_X\})\geq\delta$ (trivially also for $P=0$).
+
+Let $q_{k-1}:X\to X/X_{k-1}$ be the quotient map ($\|q_{k-1}g\|=\dist_X(g,X_{k-1})$). For each $k\in J$, conditionally on stages $1,\ldots,k-1$, applying the Remez bound to $P=q_{k-1}G_s$ shows that the event
+\[
+\mathcal{A}_k := \Bigl\{\exists\,\mu\in\widehat\cP_k : \|q_{k-1}G_s(\mu)\| \geq \beta\max_{\nu\in[-1,1]^p}\|q_{k-1}G_s(\nu)\|\Bigr\}
+\]
+fails with conditional probability at most $(1-\delta)^{N_k}\leq e^{-N_k\delta}\leq e^{-(An/2)\delta}=\zeta/n$. By a union bound over $k\in J$, $\mathbb{P}(\bigcap_{k\in J}\mathcal{A}_k)\geq 1-h\zeta/n\geq 1-\zeta$. On $\bigcap_{k\in J}\mathcal{A}_k$ (with $E_n>0$; otherwise \eqref{eq:randomized-width} is trivial), each stage $k\in J$ has a candidate $\widetilde\mu_k\in\widehat\cP_k$ satisfying, by \eqref{eq:rand-analytic-proxy},
+\[
+\dist_X(g_{\widetilde\mu_k},X_{k-1})
+\geq \|q_{k-1}G_s(\widetilde\mu_k)\| - \eta_s
+\geq \beta(E_{k-1}-\eta_s) - \eta_s
+\geq \beta E_n - (1+\beta)\eta_s.
+\]
+Since $\dist_X(g,X_{k-1})\leq\|(I-\Pi_{k-1})g\|_X\leq (1+\tau n)\dist_X(g,X_{k-1})$ by Theorem~\ref{thm:main}, the selected atom $f_k=g_{\mu_k}$ ($\mu_k\in\widehat\cP_k$) obeys, for $k\in J$,
+\begin{equation}\label{eq:rand-late-pivot}
+(1+\tau n)\dist_X(f_k,X_{k-1})
+\geq \|(I-\Pi_{k-1})f_k\|_X
+\geq \|(I-\Pi_{k-1})g_{\widetilde\mu_k}\|_X
+\geq \beta E_n - (1+\beta)\eta_s.
+\end{equation}
+
+On the same event with $E_n>0$, choose $\ell_i\in X'$ ($i\in J$) with $\|\ell_i\|_{X'}=1$, $\ell_i|_{X_{i-1}}=0$, and $\ell_i(f_i)=\dist_X(f_i,X_{i-1})$, and set $D:=(\ell_i(f_j))_{i,j\in J}$ (upper triangular), $M:=\sup_{g\in\bD}\|g\|_X$, and $r:=\lfloor h/2\rfloor$. For any $\epsilon>0$, approximating $\{f_j\}_{j\in J}$ within $d_r(\bD)_X+\epsilon$ in an $r$-dimensional subspace yields $B$ with $\operatorname{rank}(B)\leq r$, $\|D\|_2\leq\|D\|_F\leq hM$, and $\|D-B\|_2\leq\|D-B\|_F\leq h(d_r(\bD)_X+\epsilon)$. Bounding the singular values of $D$ and letting $\epsilon\downarrow 0$ gives
+\[
+\min_{k\in J}\dist_X(f_k,X_{k-1})
+\leq |\det D|^{1/h}
+\leq h\,M^{r/h}\,d_r(\bD)_X^{\,1-r/h}.
+\]
+Combining this with \eqref{eq:rand-late-pivot} yields
+\[
+E_n \leq (1+\beta^{-1})\eta_s + \beta^{-1}(1+\tau n)\,h\,M^{r/h}\,d_r(\bD)_X^{\,1-r/h}.
+\]
+For fixed $p,A,\zeta$, we have $\delta\to 0$, $b=o(1)$, and $\beta^{-1}=\exp(o(n^{1/p}))$; since $s=\lceil n^{1/p}\rceil$, $r\asymp n$, and $1-r/h\geq\frac{1}{2}$, \eqref{eq:rand-analytic-proxy} yields $E_n\leq C_3 e^{-c_3 n^{1/p}}$ (increasing $C_3$ for small $n$). Finally, Theorem~\ref{thm:main} gives $E_n\leq\sup_{g\in\bD}\|g-\Pi_n g\|_X\leq (1+\tau n)E_n\leq C e^{-c n^{1/p}}$ on the same event.
+\end{proof}
+
+\begin{remark}\label{rem:pde-separation}
+Theorem~\ref{thm:randomized-seim} gives a sufficient budget for the final space, not a necessary sample count or a fixed-fraction maximum-residual guarantee at every stage. It also permits scoring $g_\mu/m(\mu)$ when $0<m_-\leq m(\mu)\leq m_+<\infty$: the spans and interpolants are unchanged for a given selection, and the raw residual of the winner is at least $m_-/m_+$ times that of any candidate. Thus the right-hand side of \eqref{eq:rand-late-pivot} acquires only this fixed factor. Analyticity is required of the raw map, not of the normalizer. For a finite spatial selection grid $\Omega=\Sigma$, the conclusion concerns the grid norm, not a continuum or energy norm. Once the space is fixed, exact-arithmetic Ritz--Galerkin \citep{Cea1964,StrangFix2008}, LSQ \citep{CohenMigliorati2017}, and Picard solves on that space are independent of its basis. Changing to cardinal coordinates can nevertheless affect matrix conditioning (Section~\ref{sec:numerics}).
+\end{remark}
+
+\subsection{Nonlinear approximation by rational dictionaries}\label{sec:rational-approx}
+
+For a compact dictionary $\bD\subset X$ in a real Banach space $X$, the associated \emph{variation space} \citep{BarronCohenDahmenDeVore2008,SiegelXu2023Variation} is 
+\[\cL_1^X(\bD):=\{f\in X:\|f\|_{\cL_1^X(\bD)}<\infty\}\] 
+with gauge norm $\|f\|_{\cL_1^X(\bD)}:=\inf\{t>0:f\in t\cK_X(\bD)\}$, which obeys
+\begin{equation}\label{eq:variation-embedding}
+\|f\|_X \leq \left(\sup_{v\in\bD}\|v\|_X\right)\|f\|_{\cL_1^X(\bD)}, \qquad \forall f\in\cL_1^X(\bD).
+\end{equation}
+On a bounded Lipschitz domain $\Omega\subset\mathbb{R}^d$, consider the boundary-conforming product-Cauchy family $\{b_\Omega\Phi(\mu):\mu\in[-1,1]^p\}$ with $b_\Omega\in C(\overline{\Omega};\mathbb R)\cap W^{m,\infty}(\Omega)$ ($m\in\mathbb{N}_0$), $\Phi(\mu)(x):=\prod_{r=1}^d (x_r-\Psi_r(\mu))^{-1}$, and realified compact dictionary
+\[
+\bD_b := \bigl\{\operatorname{Re}(b_\Omega\Phi(\mu)),\ \operatorname{Im}(b_\Omega\Phi(\mu)) : \mu\in[-1,1]^p\bigr\},
+\]
+where the pole map $\Psi:[-1,1]^p\to\mathbb{C}^d$ extends holomorphically to an open neighborhood of the closed Bernstein polyellipse $\overline{\mathcal{E}_\varrho^p}$ ($\varrho>1$) and satisfies
+\begin{equation}\label{eq:separation}
+d_{\mathrm{sep}} := \inf_{z\in\overline{\mathcal{E}_\varrho^p}}\min_{1\leq r\leq d}\inf_{x\in\overline{\Omega}}|x_r-\Psi_r(z)| > 0.
+\end{equation}
+Under \eqref{eq:separation}, $\mu\mapsto\Phi(\mu)$ is continuous into $C^m(\overline{\Omega};\mathbb{C})$, so $\bD_b$ is compact in $C(\overline{\Omega})$, $L^2(\Omega)$, and $H^m(\Omega)$. By the Borel measure representation of \citep[Section~2]{SiegelXu2023Variation} ($f=\int_{\bD_b} v\dd\mu(v)$ with $\|f\|_{\cL_1^X(\bD_b)}=\inf\|\mu\|_{\TV}$), because all three spaces embed continuously into the space of distributions $\mathcal{D}'(\Omega)$ and induce the same topology on the compact set $\bD_b$, they share the identical variation space $\cL_1(\bD_b):=\cL_1^{C(\overline{\Omega})}(\bD_b)=\cL_1^{L^2(\Omega)}(\bD_b)=\cL_1^{H^m(\Omega)}(\bD_b)$ with identical norms.
+
+\begin{lemma}[Width transfer under stagewise stabilization]\label{lem:stage-width-transfer}
+Let $F$ be a compact subset of a real or complex Banach space $X$, $M=\sup_{g\in F}\|g\|_X$, and
+\[
+d_r(F)_X:=\inf_{\dim Y\leq r}\sup_{g\in F}\dist_X(g,Y).
+\]
+Write $X_j=\operatorname{span}\{g_1,\ldots,g_j\}$, $X_0=\{0\}$, and $E_j=\sup_{g\in F}\dist_X(g,X_j)$. Let $\Pi_j$ be a projector onto $X_j$ with $\|\Pi_j\|\leq\tau j$. Suppose that at each of the first $n$ stages the selected atom satisfies
+\[
+\|(I-\Pi_{j-1})g_j\|_X\geq\theta\sup_{g\in F}\|(I-\Pi_{j-1})g\|_X,\qquad 0<\theta\leq1 .
+\]
+Then for $1\leq r<n$,
+\begin{equation}\label{eq:stage-width-det}
+\begin{aligned}
+ E_{n-1} &\leq \frac{n[1+\tau(n-1)]}{\theta}\,M^{r/n}\,d_r(F)_X^{\,1-r/n}, \\
+ \sup_{g\in F}\|g-\Pi_{n-1}g\|_X &\leq \frac{n[1+\tau(n-1)]^2}{\theta}\,M^{r/n}\,d_r(F)_X^{\,1-r/n}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Following \citep{DeVorePetrovaWojtaszczyk2013}, assume $E_{n-1}>0$ (otherwise \eqref{eq:stage-width-det} is trivial). Since $\Pi_{j-1}$ projects onto $X_{j-1}$ with $\|\Pi_{j-1}\|\leq\tau(j-1)$, for $1\leq j\leq n$,
+\[
+[1+\tau(j-1)]\dist_X(g_j,X_{j-1})
+\geq \|(I-\Pi_{j-1})g_j\|_X
+\geq \theta E_{j-1}
+\geq \theta E_{n-1}.
+\]
+By Hahn--Banach, choose $\ell_i\in X'$ ($1\leq i\leq n$) with $\|\ell_i\|_{X'}=1$, $\ell_i|_{X_{i-1}}=0$, and $\ell_i(g_i)=\dist_X(g_i,X_{i-1})$. Then $A:=(\ell_i(g_j))_{1\leq i,j\leq n}$ is upper triangular, whence
+\begin{equation}\label{eq:det-lower}
+|\det A| = \prod_{j=1}^n \dist_X(g_j,X_{j-1}) \geq \left(\frac{\theta E_{n-1}}{1+\tau(n-1)}\right)^n.
+\end{equation}
+Given $\epsilon>0$, pick $Y\subset X$ with $\dim Y\leq r$ and $y_j\in Y$ satisfying $\|g_j-y_j\|_X\leq d_r(F)_X+\epsilon$ ($1\leq j\leq n$). Setting $B:=(\ell_i(y_j))_{1\leq i,j\leq n}$, we have $\operatorname{rank}(B)\leq r$, $|A_{ij}|\leq M$, and $|A_{ij}-B_{ij}|\leq d_r(F)_X+\epsilon$, so
+\[
+\|A\|_2 \leq \|A\|_F \leq nM, \qquad
+\|A-B\|_2 \leq \|A-B\|_F \leq n\bigl(d_r(F)_X+\epsilon\bigr).
+\]
+Denoting the singular values of $A$ by $s_1(A)\geq\cdots\geq s_n(A)$, we have $s_k(A)\leq\|A\|_2$ ($1\leq k\leq r$) and $s_k(A)\leq\|A-B\|_2$ ($r<k\leq n$), and hence
+\[
+|\det A| = \prod_{k=1}^n s_k(A) \leq (nM)^r\bigl[n\bigl(d_r(F)_X+\epsilon\bigr)\bigr]^{n-r}.
+\]
+Combining this with \eqref{eq:det-lower} and letting $\epsilon\downarrow 0$ yields the first inequality in \eqref{eq:stage-width-det}; the second follows from $\|g-\Pi_{n-1}g\|_X\leq[1+\tau(n-1)]\dist_X(g,X_{n-1})$.
+\end{proof}
+
+\begin{theorem}[Width exponent for separated rational dictionaries]\label{thm:hm-coverage}
+Assume \eqref{eq:separation}, let $m\in\mathbb N_0$, and take $b_\Omega\in C(\overline\Omega;\mathbb R)\cap W^{m,\infty}(\Omega)$. Fix $0<\rho<d_{\mathrm{sep}}/2$, set $U_\rho=\{z\in\mathbb C^d:\operatorname{dist}_\infty(z,\overline\Omega)\leq\rho\}$, and write $X=C(U_\rho;\mathbb C)$ and $F=\Phi([-1,1]^p)$.
+\begin{enumerate}
+\item[(i)] \emph{Capacity of the dictionary.} There are $C_0,a>0$ such that $d_r(F)_X\leq C_0 e^{-a r^{1/p}}$ for $r\geq1$. Every $u\in\cL_1(\bD_b)$ admits a combination $u_n$ of at most $n$ real dictionary atoms with coefficient $\ell^1$ norm at most $C_m[\log(n+1)]^p\|u\|_{\cL_1(\bD_b)}$ and
+\begin{equation}\label{eq:rational-best-nterm}
+ \|u-u_n\|_{H^m(\Omega)}\leq C_m e^{-c_1 n^{1/p}}\|u\|_{\cL_1(\bD_b)} .
+\end{equation}
+\item[(ii)] \emph{Capacity retained by the selected space.} Run Algorithm~\ref{alg:stage} on $F$ in $X$ and set
+\[
+ V_n=\operatorname{span}_{\mathbb R}\{\operatorname{Re}(b_\Omega\Phi(\mu_j)),
+                          \operatorname{Im}(b_\Omega\Phi(\mu_j)):1\leq j\leq n\}.
+\]
+There are $C,c>0$, independent of $n$ and $u$, such that
+\begin{equation}\label{eq:seim-hm-coverage}
+\begin{aligned}
+ \sup_{v\in\bD_b}\dist_{H^m(\Omega)}(v,V_n)&\leq C e^{-c n^{1/p}},\\
+ \dist_{H^m(\Omega)}(u,V_n)&\leq C\|u\|_{\cL_1(\bD_b)}e^{-c n^{1/p}}
+             \qquad (u\in\cL_1(\bD_b)).
+\end{aligned}
+\end{equation}
+For Algorithm~\ref{alg:rand-stage}, draw fresh uniform parameters on $[-1,1]^p$ and take $N_k\geq\lceil Ak\rceil$ with fixed $A>0$. Then for every prescribed $n$ and $0<\zeta<1$, both bounds in \eqref{eq:seim-hm-coverage} hold on one event of probability at least $1-\zeta$. The constants may depend on the dictionary, $m,\rho,\tau$ and, for randomized selection, $A,\zeta$. Both algorithms select in the same norm of $X$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Proof of (i).}
+By \eqref{eq:separation} and $\rho<d_{\mathrm{sep}}/2$, $z\mapsto\Phi(z)\in X$ is holomorphic on a neighborhood of $\overline{\mathcal{E}_\varrho^p}$ with $\sup_{z\in\overline{\mathcal{E}_\varrho^p}}\|\Phi(z)\|_X\leq(d_{\mathrm{sep}}-\rho)^{-d}$. For $s\geq 1$, let $\{\xi_{\bm k}\}_{\bm k\in\{0,\ldots,s\}^p}$ be the tensor Chebyshev--Lobatto grid on $[-1,1]^p$, $Y_s:=\operatorname{span}_{\mathbb{C}}\{\Phi(\xi_{\bm k})\}$, and $P_s\Phi(\mu)=\sum_{\bm k}\ell_{\bm k}(\mu)\Phi(\xi_{\bm k})$ the tensor Chebyshev interpolant. Then $\dim_{\mathbb{C}}Y_s\leq(s+1)^p$, $\sup_\mu\sum_{\bm k}|\ell_{\bm k}(\mu)|\lesssim[\log(s+2)]^p$ \citep{LiLi2025REIM}, and the multivariate Chebyshev coefficient bound $\|c_{\bm\nu}\|_X\lesssim\varrho^{-|\bm\nu|_1}$ yields
+\[
+\sup_{\mu\in[-1,1]^p}\|\Phi(\mu)-P_s\Phi(\mu)\|_X \leq C_0\varrho^{-s} =: \eta_s.
+\]
+Setting $s=\lfloor r^{1/p}\rfloor-1$ (adjusting $C_0$ for small $r$) gives $d_r(F)_X\leq C_0 e^{-a r^{1/p}}$.
+
+For any $w$ holomorphic on a neighborhood of $U_\rho$, Cauchy's integral formula on polydiscs $D(x,\rho)\subset U_\rho$ ($x\in\overline{\Omega}$) yields $\|\partial^\alpha w\|_{L^\infty(\Omega)}\leq\alpha!\,\rho^{-|\alpha|}\|w\|_X$ ($|\alpha|\leq m$), so the Leibniz rule and $b_\Omega\in W^{m,\infty}(\Omega)$ give
+\begin{equation}\label{eq:rational-cauchy-transfer}
+\|b_\Omega w\|_{H^m(\Omega)} \leq C_{m,b_\Omega,\rho}\|w\|_X.
+\end{equation}
+Given $u\in\cL_1(\bD_b)$ and $\epsilon>0$, pick a finite combination
+\[
+u_\epsilon = \sum_{j=1}^N \Bigl(\alpha_j\operatorname{Re}\bigl(b_\Omega\Phi(\mu_j)\bigr) + \beta_j\operatorname{Im}\bigl(b_\Omega\Phi(\mu_j)\bigr)\Bigr),
+\quad \sum_{j=1}^N(|\alpha_j|+|\beta_j|)\leq\|u\|_{\cL_1(\bD_b)}+\epsilon,
+\]
+with $\|u-u_\epsilon\|_{H^m(\Omega)}\leq\epsilon$. Replacing each $\Phi(\mu_j)$ by $P_s\Phi(\mu_j)$ yields a real combination $u_{s,\epsilon}$ of at most $2(s+1)^p$ atoms $\{\operatorname{Re}(b_\Omega\Phi(\xi_{\bm k})),\operatorname{Im}(b_\Omega\Phi(\xi_{\bm k}))\}$ with $\ell^1$ coefficient norm at most $\bigl(\sup_\mu\sum_{\bm k}|\ell_{\bm k}(\mu)|\bigr)(\|u\|_{\cL_1(\bD_b)}+\epsilon)\lesssim[\log(s+2)]^p(\|u\|_{\cL_1(\bD_b)}+\epsilon)$ and, by \eqref{eq:rational-cauchy-transfer},
+\[
+\|u-u_{s,\epsilon}\|_{H^m(\Omega)}
+\leq \epsilon + C_{m,b_\Omega,\rho}\,\eta_s\bigl(\|u\|_{\cL_1(\bD_b)}+\epsilon\bigr).
+\]
+Choosing $s=\lfloor(n/2)^{1/p}\rfloor-1$ (for $(n/2)^{1/p}\geq 2$) and passing to a convergent coefficient subsequence as $\epsilon\downarrow 0$ (adjusting $C_m$ for small $n$) proves \eqref{eq:rational-best-nterm}.
+
+\emph{Proof of (ii).}
+Let $X_j:=\operatorname{span}_{\mathbb{C}}\{\Phi(\mu_i):1\leq i\leq j\}$. If $E_j=0$ for some $j<n$, then \eqref{eq:seim-hm-coverage} is trivial. For deterministic selection, Theorem~\ref{thm:main} gives $\|\Pi_j\|\leq\tau j$. Applying Lemma~\ref{lem:stage-width-transfer} with $\theta=1$ and $r=\lfloor n/2\rfloor$ ($n\geq 2$, so $r\geq n/3$ and $1-r/n\geq 1/2$) and part~(i) yields
+\[
+E_n \leq E_{n-1}
+\leq n[1+\tau(n-1)]\,M^{r/n}\bigl(C_0 e^{-a r^{1/p}}\bigr)^{1-r/n}
+\leq C_{\tau}\,n^2 e^{-\frac{a}{2}(n/3)^{1/p}}
+\leq C' e^{-c n^{1/p}}.
+\]
+For randomized selection, the holomorphic extension into $X=C(U_\rho;\mathbb C)$ established in part~(i) gives exactly the hypothesis of Theorem~\ref{thm:randomized-seim}. Thus $E_n\leq C e^{-c n^{1/p}}$ with probability at least $1-\zeta$. The rest of the argument applies on that event, and without qualification in the deterministic case.
+
+For every $\mu\in[-1,1]^p$ and $v\in X_n$, $\operatorname{Re}(b_\Omega v),\operatorname{Im}(b_\Omega v)\in V_n$, so \eqref{eq:rational-cauchy-transfer} implies
+\[
+\sup_{v\in\bD_b}\dist_{H^m(\Omega)}(v,V_n)
+\leq C_{m,b_\Omega,\rho}\sup_{\mu\in[-1,1]^p}\inf_{w\in X_n}\|\Phi(\mu)-w\|_X
+= C_{m,b_\Omega,\rho}E_n
+\leq C e^{-c n^{1/p}}.
+\]
+Finally, since $\dist_{H^m(\Omega)}(\cdot,V_n)$ is a continuous seminorm on $H^m(\Omega)$, taking finite combinations in $B\cK_{H^m}(\bD_b)$ and passing to the closure gives
+\[
+\sup_{u\in B\cK_{H^m}(\bD_b)}\dist_{H^m(\Omega)}(u,V_n)
+= B\sup_{v\in\bD_b}\dist_{H^m(\Omega)}(v,V_n), \qquad \forall B\geq 0.
+\]
+Setting $B=\|u\|_{\cL_1(\bD_b)}$ (and adjusting $C$ for $n=1$) establishes \eqref{eq:seim-hm-coverage}.
+\end{proof}
+
+\begin{remark}[Comparison with estimates based on metric entropy \citep{LiLi2025REIM}]\label{rem:rational-width-entropy}
+The common space $Y_s$ above is enough to bound $d_r(F)_X$. A dyadic entropy bound for $\cK_X(F)$ requires a further operation: covering a ball in $Y_s$ to accuracy $\eta_s$. Indeed each element of $\cK_X(F)$ is within $\eta_s$ of a ball of radius $M+\eta_s$ in $Y_s$, where $M=\sup_{g\in F}\|g\|_X$. As a real space $Y_s$ has dimension at most $2(s+1)^p$, so the logarithm of the required covering number is $O((s+1)^p\log(1/\eta_s))=O((s+1)^{p+1})$, giving
+\begin{equation}\label{eq:holomorphic-entropy}
+ \varepsilon_n(\cK_X(F))_X\lesssim e^{-c_2 n^{1/(p+1)}}.
+\end{equation}
+Using \eqref{eq:holomorphic-entropy} in the entropy-based EIM bound thus drops the exponent from $1/p$ to $1/(p+1)$, whereas the direct width proof in Lemma~\ref{lem:stage-width-transfer} uses $O((s+1)^p)$ basis elements without covering their coefficients and retains the full exponent $1/p$. In particular, for the one-parameter rational dictionary $\mathcal{D}:=\{x\mapsto(\eta+b)/(x+b):b\in(0,\infty)\}$ on $I=[\eta,1]$ ($\eta>0$) studied in \citep{LiLi2025REIM}, splitting $\mathcal{D}=\mathcal{D}((0,1])\cup\mathcal{D}([1,\infty))$ (via $\tilde b=1/b$) and applying \citep[Theorem~4.6 and Lemma~4.4]{LiLi2025REIM} gives pure exponential width decay $d_r(\overline{\mathcal{D}})_{L^\infty(I)}\lesssim e^{-c_0 r}$. Running Algorithm~\ref{alg:stage} on $\overline{\mathcal{D}}$ and applying the second inequality of \eqref{eq:stage-width-det} ($r=\lfloor n/2\rfloor$, $\theta=1$) then yields, for every $f\in\cL_1(\mathcal{D})$,
+\[
+\|f-\Pi_{n-1}f\|_{L^\infty(I)}
+\leq \|f\|_{\cL_1(\mathcal{D})}\sup_{g\in\overline{\mathcal{D}}}\|g-\Pi_{n-1}g\|_{L^\infty(I)}
+\lesssim_\tau \|f\|_{\cL_1(\mathcal{D})}\,n^3 e^{-\frac{c_0}{2}\lfloor n/2\rfloor}
+\lesssim \|f\|_{\cL_1(\mathcal{D})}\,e^{-c' n},
+\]
+improving on \citep[Corollary~2.2]{LiLi2025REIM} both by removing the conditional Lebesgue factor $(1+\Lambda_{n-1})(\prod_{k=1}^{n-1}(1+\Lambda_k))^{1/n}$ and by raising the rate from root-exponential $e^{-\beta n^{1/2}}$ to unconditional pure exponential $e^{-c' n}$. Note also that Theorem~\ref{thm:hm-coverage}(ii) concerns selection in $C(U_\rho)$: stabilization on a finite real grid alone does not certify this continuous $H^m$ conclusion.
+\end{remark}
+
+%% =========================================================================
+\section{Numerical experiments}\label{sec:numerics}
+%% =========================================================================
+
+On a finite candidate set $\Sigma=\{\xi_1,\ldots,\xi_M\}\subset\Omega$ with $A\in\mathbb{C}^{M\times n}$ and rows $I=(m_1,\ldots,m_n)$, Algorithm~\ref{alg:post} maintains $H=AB^{-1}$ ($B=A(I,:)$): each scan finds $\max_{m,j}|H_{mj}|$ in $O(Mn)$ flops and, if $>\tau$, updates $H$ via Step~2 of Algorithm~\ref{alg:post} in $2Mn$ flops (matching square maxvol \citep{Goreinov2010GoodSubmatrix,MikhalevOseledets2018} and rank-exact strong RRQR \citep{GuEisenstat1996}), so $S$ swaps cost $O((S+1)Mn)$ flops while online evaluation uses $n$ readings. Unless stated otherwise, tests use ten paired seeds and $\tau=1.05$, with Standard EIM and $\PostSEIM$ sharing $X_n$ per seed.
+
+\paragraph{Boundary-conforming PDE discretization framework}
+For boundary-value problems $\sL u+\cN(u)=f$ in $\Omega$ with homogeneous Dirichlet data $u=0$ on $\partial\Omega$, we construct offline trial spaces from boundary-conforming feature dictionaries $g_\mu(x)=b_\Omega(x)\phi_\mu(x)$ ($\mu\in\cP$), where $b_\Omega$ vanishes on $\partial\Omega$ (e.g., an $R$-function \citep{RvachevSheiko1995,SukumarSrivastava2022}) and $\phi_\mu$ is an exterior-pole rational kernel \citep{GopalTrefethen2019,Boulle2020RationalNN,LiLi2025REIM} or shallow neural atom \citep{BarronCohenDahmenDeVore2008,Siegel2023}. For complex $\{g_\mu\}$, Algorithms~\ref{alg:stage} and~\ref{alg:rand-stage} select parameters $\{\mu_j\}_{j=1}^n$ offline without PDE-loss gradients, yielding the realified trial space $V_n:=\operatorname{span}_{\mathbb{R}}\{\operatorname{Re}g_{\mu_j},\operatorname{Im}g_{\mu_j}\}_{j=1}^n=\operatorname{span}_{\mathbb{R}}\{\varphi_1,\ldots,\varphi_{r_n}\}$ ($r_n\leq 2n$), which is reusable across right-hand sides. Coefficients $\bm c\in\mathbb{R}^{r_n}$ are computed either by sampled strong-residual least squares (LSQ),
+\begin{equation}\label{eq:discrete-lsq}
+\min_{\bm c\in\mathbb{R}^{r_n}}\sum_{i=1}^{N_c}\omega_i\left|\sL\!\left(\sum_{\ell=1}^{r_n}c_\ell\varphi_\ell\right)(x_i) + \cN\!\left(\sum_{\ell=1}^{r_n}c_\ell\varphi_\ell\right)(x_i) - f(x_i)\right|^2
+\end{equation}
+(with Picard linearization when $\cN\neq 0$), or, for symmetric coercive problems $a(u,z)=\ell(z)$ on $H_0^1(\Omega)$, by Ritz--Galerkin projection in $V_n$. For a real space $V_n=\operatorname{span}\{\phi_1,\ldots,\phi_n\}\subset H_0^1(\Omega)\cap C(\overline{\Omega})$ with EIM nodes $\bm x$ and interpolation matrix $B=(\phi_j(x_i))$, assembling Galerkin matrices in the stabilized cardinal basis $\{h_i\}_{i=1}^n=(\phi_1,\ldots,\phi_n)B^{-1}$ transforms raw atom matrices $K_{\mathrm{raw}}=(a(\phi_i,\phi_j))$ and $M_{\mathrm{raw}}=(\langle\phi_i,\phi_j\rangle_{L^2})$ into
+\begin{equation}\label{eq:nodal-assembly}
+K_{\mathrm{card}} := \bigl(a(h_i,h_j)\bigr) = B^{-\top}K_{\mathrm{raw}}B^{-1}, \qquad
+M_{\mathrm{card}} := \bigl(\langle h_i,h_j\rangle_{L^2}\bigr) = B^{-\top}M_{\mathrm{raw}}B^{-1}.
+\end{equation}
+Although $\PostSEIM$ preserves exact-arithmetic Galerkin solutions on $V_n$, enforcing $\max_i\|h_i\|_\infty\leq\tau$ curtails cardinal blowup and lowers $\kappa_2(K_{\mathrm{card}})$ and $\kappa_2(M_{\mathrm{card}})$, enabling direct Cholesky solves (Section~\ref{sec:num-lshape-3d}).
+
+\subsection{Interpolation stability, noise amplification, off-grid coverage, and \texorpdfstring{$H^2$}{H2} rate transfer}\label{sec:num-fixed}\label{sec:num-noise}\label{sec:offgrid}
+
+In the interpolation tests of this subsection, every accepted swap verifies $\Delta\log|\det(T_s^{-1})|=\Delta\log|\det B|=\log|h_j(y_j)|$ to machine precision \eqref{eq:determinant-identity}; on the $2^n-1$ counterexample of \citep[Appendix~A]{MadayNguyenPateraPau2009} ($2\leq n\leq 30$), Algorithm~\ref{alg:post} restores $\widetilde\Lambda_n=1$ in one swap. We first test the product-Cauchy dictionary on $\Omega=[-1,1]^2$,
+\begin{equation}\label{eq:rational-dictionary}
+\phi_{\bm\mu}(x,y) = \frac{(1-x^2)(1-y^2)}{(\mu_1-x)(\mu_2-y)},
+\end{equation}
+with complex exterior poles, $1{,}024$ Sobol candidates, and $32{,}768$ independent probes (Fig.~\ref{fig:rational-summary}). At $n=50$ (ten-seed medians), Q-DEIM lowers held-out $\widetilde\Lambda_{50}$ from $18.94$ (raw CPQR) to $13.14$ (guarded: $12.21$ in $4$ swaps); $\PostSEIM$ lowers Standard EIM from $17.40$ to $10.75$ ($-38.2\%$, $L^2$ error $1.125\times 10^{-1}\to 8.514\times 10^{-2}$, $\kappa_2(B)$ $1.534\times 10^5\to 9.441\times 10^4$) in $23.5$ swaps, and $\StageSEIM$ reaches $\widetilde\Lambda_{50}=9.14$ ($L^2$ error $8.222\times 10^{-2}$) in $138.5$ cumulative swaps. On an adversarial orthonormal Kahan-type frame ($s=24/25$, $c=7/25$, $w_j=1-(j-1)/(100n)$, $T_{ii}=s^{i-1}w_i$, $T_{ij}=-c s^{i-1}w_j$ for $i<j$, witness $b=0.9s^{n-1}w_n e_n$; orthogonality defect $2.7\times 10^{-15}$), Table~\ref{tab:kahan-qdeim} shows plain Q-DEIM growing geometrically to $1{,}879.36$ at $n=32$, whereas Algorithm~\ref{alg:post} restores $\widetilde\Lambda_n\in[3.58,4.50]$ in one swap at every rank.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{rational_all_selectors.eps}
+\caption{Boundary-conforming rational interpolation on $[-1,1]^2$ (ten-seed medians): held-out Lebesgue constants (left) and relative $L^2$ errors (right) on $32{,}768$ independent Sobol points.}
+\label{fig:rational-summary}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Adversarial orthonormal frame ($s=24/25$, $c=7/25$): geometric growth of plain Q-DEIM and single-exchange repair by Algorithm~\ref{alg:post} ($\tau=1.05$).}
+\label{tab:kahan-qdeim}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Rows $M$ & Plain Q-DEIM $\widetilde\Lambda_n$ & Initial $\max|H_{mi}|$ & Guarded $\widetilde\Lambda_n$ & Swaps \\
+\midrule
+ 8 &    57 &     5.04 &   1.10 & 4.50 & 1 \\
+16 &   417 &    36.25 &   7.91 & 3.71 & 1 \\
+24 & 2,305 &   260.94 &  57.00 & 3.60 & 1 \\
+32 & 9,473 & 1,879.36 & 410.65 & 3.58 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under perturbed readings $\widetilde f(x_i)=f(x_i)+\eta\delta_i$ ($|\delta_i|\leq 1$), $\|\Pi_n\widetilde f - \Pi_n f\|_\infty \leq \eta\widetilde\Lambda_n$. On \eqref{eq:rational-dictionary} at $n=80$ ($2{,}048$ candidates, $32{,}768$ adversarial probes, $64$ random-phase draws; Table~\ref{tab:noise}, left), $\PostSEIM$ cuts Standard EIM's adversarial gain by $46.6\%$ (all $10$ seeds), $95$th-percentile random-phase gain by $42.3\%$, and $\kappa_2(B)$ by $38.0\%$; all $10$ Q-DEIM runs trigger the guard ($18.923\to 15.237$ in $5.5$ swaps). Table~\ref{tab:noise} (right) shows $\tau=1.05$ retains nearly the gain of $\tau=1.01$ with $45\%$ fewer swaps ($42.5$ vs.\ $77.5$), motivating $\tau=1.05$ as default.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Left: unit-amplitude noise amplification at $n=80$ on \eqref{eq:rational-dictionary} (ten-seed medians, $\tau=1.05$; $\StageSEIM$ swaps cumulative). Right: tolerance sweep in $\tau$ for fixed-space $\PostSEIM$ at $n=80$.}
+\label{tab:noise}
+\begin{subtable}[t]{0.60\linewidth}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{@{}lrrrr@{}}
+\toprule
+Method & Adv.\ gain & Rand.\ 95\% & $\kappa_2(B)$ & Swaps \\
+\midrule
+Standard EIM & 29.583 & 7.189 & $3.079\!\times\!10^6$ & 0 \\
+$\PostSEIM$ & 15.795 & 4.149 & $1.908\!\times\!10^6$ & 42.5 \\
+$\StageSEIM$ & 15.746 & 3.859 & $1.760\!\times\!10^6$ & 280.5 \\
+Raw CPQR & 29.896 & 7.571 & $3.767\!\times\!10^6$ & 0 \\
+Q-DEIM & 18.923 & 4.751 & $2.704\!\times\!10^6$ & 0 \\
+Q-DEIM + exch. & 15.237 & 4.117 & $2.110\!\times\!10^6$ & 5.5 \\
+\bottomrule
+\end{tabular}
+\end{subtable}\hfill
+\begin{subtable}[t]{0.37\linewidth}
+\centering
+\label{tab:tau}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{@{}rrrr@{}}
+\toprule
+$\tau$ & Adv.\ gain & $\kappa_2(B)$ & Swaps \\
+\midrule
+1.01 & 14.349 & $1.834\!\times\!10^6$ & 77.5 \\
+1.05 & 15.795 & $1.908\!\times\!10^6$ & 42.5 \\
+1.20 & 23.389 & $2.364\!\times\!10^6$ & 10.0 \\
+2.00 & 29.583 & $3.079\!\times\!10^6$ & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{subtable}
+\end{table}
+
+To assess off-grid behavior on finite candidate sets, we freeze ten rank-$150$ real-pole rational spaces (five fixed-pool, five randomized) and compare uniform $65^2$, Chebyshev--Lobatto $65^2$, and uniform $129^2$ grids under Q-DEIM + $\PostSEIM$ ($\tau=1.05$) on $131{,}072$ probes (Table~\ref{tab:frozen-grid}). Switching the $4{,}225$ nodes to Chebyshev--Lobatto cuts the off-grid median by $79.6\%$ (fixed) and $84.2\%$ (randomized), lowers $\max\widetilde\Lambda_{150}(Z)/\widetilde\Lambda_{150}(\Sigma)$ from $8.17$ to $1.02$, and matches the $3.94\times$ denser uniform $129^2$ grid (cutting the $\sin(\pi x)\sin(\pi y)$ max error from $3.68\times 10^{-3}$ to $1.26\times 10^{-3}$ and $4.08\times 10^{-3}$ to $1.23\times 10^{-3}$). Fig.~\ref{fig:main-rate-transfer} reports $H^2$ approximation errors for a two-parameter rational dictionary. Strong LSQ \eqref{eq:discrete-lsq} tracks the best-in-space $H^2$ error down to roundoff ($Q_n\in[1.00000,1.00003]$), while raw-basis Galerkin plateaus after rank loss. The figure does not distinguish the exponents $1/2$ and $1/3$ or certify the selection hypotheses of Theorem~\ref{thm:hm-coverage}.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Off-grid candidate-set comparison on frozen rank-$150$ rational spaces (five paired spaces per dictionary, Q-DEIM + $\PostSEIM$, $\tau=1.05$). Brackets give the IQR of $\widetilde\Lambda_{150}(Z)$ on $131{,}072$ disjoint probes.}
+\label{tab:frozen-grid}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dictionary & Candidate set $\Sigma$ & Candidates & $\widetilde\Lambda_{150}(\Sigma)$ & $\widetilde\Lambda_{150}(Z)$ & Exchanges \\
+\midrule
+Fixed & Uniform $65^2$ & 4,225 & 15.33 & 86.12 [81.82, 103.48] & 5 \\
+      & Chebyshev $65^2$ & 4,225 & 17.54 & 17.55 [13.60, 20.76] & 5 \\
+      & Uniform $129^2$ & 16,641 & 18.08 & 18.07 [12.40, 21.35] & 4 \\
+\addlinespace
+Randomized & Uniform $65^2$ & 4,225 & 16.83 & 95.14 [84.31, 103.36] & 9 \\
+           & Chebyshev $65^2$ & 4,225 & 15.01 & 15.00 [14.23, 17.64] & 7 \\
+           & Uniform $129^2$ & 16,641 & 13.49 & 18.25 [16.59, 19.05] & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{main_rate_transfer.eps}
+\caption{Controlled approximation and PDE transfer. (a) Relative $H^2$ approximation error for a two-parameter ($p=2$) rational dictionary. (b) Strong LSQ tracks the best-in-space $H^2$ error down to machine precision ($Q_n\in[1.00000,1.00003]$), whereas raw-basis Galerkin plateaus after rank loss.}
+\label{fig:main-rate-transfer}
+\end{figure}
+
+\FloatBarrier
+\subsection{Singular L-shaped Poisson equation (\texorpdfstring{$f=1$}{f=1}): Ritz discretization, multiscale poles, and Galerkin conditioning}\label{sec:num-lshape-3d}
+
+We solve $-\Delta u=1$ on $\Omega_L=(-1,1)^2\setminus([0,1]\times[-1,0])$ with $u=0$ on $\partial\Omega_L$, comparing EIM/S-EIM against boundary-conforming rational/Cauchy neural networks (CauchyNN) \citep{EYu2018DeepRitz,Raissi2019PINN,Boulle2020RationalNN} whose complex exterior poles and linear weights are trained jointly in IEEE \texttt{float64} by cosine-annealed Adam ($2{,}000$ epochs) followed by guarded strong-Wolfe L-BFGS polish ($300$ steps). Because the re-entrant corner induces the leading singularity $r^{2/3}\sin(2\theta/3)$ \citep{Grisvard2011} and an unregularized Boolean $R$-function $b_L$ satisfies $\Delta b_L=r^{-1}+O(1)$ (degrading full-domain strong LSQ since $\Delta(b_L\phi_\mu)\notin L^2(\Omega_L)$, whereas Ritz discretization requires only $H_0^1$-conformity), we first compare strong-form and weak-form discretizations on fixed-separation exterior poles ($n=80$ complex atoms, $160$ real DOFs, ten paired seeds; Table~\ref{tab:readout-controlled}). Switching from strong residual to weak Ritz cuts relative $L^2$ error by $21.7\times$ for CauchyNN (Adam+L-BFGS: $2.369\times 10^{-1}\to 1.093\times 10^{-2}$) and $27.9\times$ for fixed-pool EIM ($1.873\times 10^{-1}\to 6.670\times 10^{-3}$), while EIM beats trained CauchyNN in both strong and weak forms.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{L-shaped Poisson ($f=1$) relative errors at $n=80$ complex fixed-separation atoms ($160$ real DOFs, ten-seed medians), contrasting strong-form (PINN / strong LSQ) and weak-form (Deep Ritz / full-domain Ritz) formulations.}
+\label{tab:readout-controlled}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Strong formulation} & \multicolumn{2}{c}{Weak Ritz formulation} \\
+Method / feature source & Rel.\ $L^2$ & Rel.\ $|H^1|$ & Rel.\ $L^2$ & Rel.\ $|H^1|$ \\
+\midrule
+CauchyNN (Adam) & $2.399\!\times\!10^{-1}$ & $2.412\!\times\!10^{-1}$ & $1.616\!\times\!10^{-2}$ & $7.113\!\times\!10^{-2}$ \\
+CauchyNN (Adam+L-BFGS) & $2.369\!\times\!10^{-1}$ & $2.379\!\times\!10^{-1}$ & $1.093\!\times\!10^{-2}$ & $6.440\!\times\!10^{-2}$ \\
+Fixed-pool EIM & $1.873\!\times\!10^{-1}$ & $1.941\!\times\!10^{-1}$ & $6.670\!\times\!10^{-3}$ & $5.109\!\times\!10^{-2}$ \\
+Complex CPQR & $1.859\!\times\!10^{-1}$ & $1.910\!\times\!10^{-1}$ & $6.551\!\times\!10^{-3}$ & $5.068\!\times\!10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Second, for $n\in\{20,40,80,120,160\}$ (ten paired seeds) on a corner-graded Chebyshev--Lobatto grid $\Sigma$ ($1{,}813$ points to $r=2\times 10^{-4}$; $6{,}043$-point probe set $Z$), we compare two unit-supremum dictionaries: (i) \emph{fixed-separation} exterior product-Cauchy poles ($600$ atoms); and (ii) \emph{Scheme~L1} ($560$ exterior product-Cauchy atoms, $48$ fourth-quadrant Cauchy atoms $b_L/(z-p_k)$ with $|p_k|\in[5\times 10^{-4},1]$, and the corner mode $S_1=(1-x^2)(1-y^2)r^{2/3}\sin(2\theta/3)$). Matched CauchyNN-Ritz models share the exact same $n$ real DOFs, $S_1$ enrichment (in Scheme~L1), and graded composite Gauss--Legendre energy quadrature ($33{,}708$ points); errors are measured against a pure adaptive $P_2$ AFEM reference ($121{,}921$ DOFs, $60{,}664$ triangles, $424{,}648$ degree-$5$ Dunavant points; $E_h=-0.107037898060$, estimator $2.11\times 10^{-3}$; $\max|\Delta E|=8.10\times 10^{-7}$ across $600$ EIM runs).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{L-shaped Poisson ($f=1$) accuracy (vs.\ $121{,}921$-DOF pure adaptive $P_2$ AFEM), direct Cholesky pass counts (raw / EIM nodal, out of $10$ seeds), stiffness/mass condition numbers, and Lebesgue constants (ten-seed medians, $\tau=1.05$). Scheme~L1 CauchyNN rows minimize the identical $33{,}708$-point graded Gauss Ritz energy by Adam ($2{,}000$ ep) and Adam+L-BFGS ($+300$ steps).}
+\label{tab:lshape-galerkin-cond}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Method ($n$) & Rel.\ $L^2$ & Rel.\ $|H^1|$ & \shortstack{Chol.\\raw/crd} & $\widetilde\Lambda_n(\Sigma)$ & $\widetilde\Lambda_n(Z)$ & $\kappa_2(K_{\mathrm{raw}})$ & $\kappa_2(K_{\mathrm{card}})$ & $\kappa_2(M_{\mathrm{card}})$ & Swaps \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Scheme L1: multiscale exterior poles $+ S_1$}} \\
+CauchyNN-Adam (80) & $9.425\!\times\!10^{-3}$ & $3.946\!\times\!10^{-2}$ & 4 / --- & --- & --- & $7.13\!\times\!10^{17}$ & --- & --- & --- \\
+CauchyNN-LBFGS (80) & $4.306\!\times\!10^{-3}$ & $1.671\!\times\!10^{-2}$ & 4 / --- & --- & --- & $8.32\!\times\!10^{17}$ & --- & --- & --- \\
+Standard EIM (80) & $2.988\!\times\!10^{-3}$ & $1.254\!\times\!10^{-2}$ & 10 / 10 & 15.27 & 23.13 & $1.20\!\times\!10^{7}$ & $5.00\!\times\!10^{2}$ & $1.09\!\times\!10^{6}$ & 0.0 \\
+$\PostSEIM$ (80) & $2.988\!\times\!10^{-3}$ & $1.254\!\times\!10^{-2}$ & 10 / 10 & 9.42 & 10.96 & $1.20\!\times\!10^{7}$ & $1.86\!\times\!10^{2}$ & $4.53\!\times\!10^{5}$ & 40.0 \\
+$\StageSEIM$ (80) & $3.022\!\times\!10^{-3}$ & $1.288\!\times\!10^{-2}$ & 10 / 10 & 8.18 & 10.66 & $8.27\!\times\!10^{6}$ & $1.69\!\times\!10^{2}$ & $4.72\!\times\!10^{5}$ & 133.0 \\
+Q-DEIM+exch (80) & $2.988\!\times\!10^{-3}$ & $1.254\!\times\!10^{-2}$ & 10 / 10 & 9.80 & 11.93 & $1.20\!\times\!10^{7}$ & $1.63\!\times\!10^{2}$ & $9.00\!\times\!10^{5}$ & 3.5 \\
+\addlinespace
+CauchyNN-Adam (120) & $8.680\!\times\!10^{-3}$ & $3.842\!\times\!10^{-2}$ & 0 / --- & --- & --- & $5.76\!\times\!10^{21}$ & --- & --- & --- \\
+CauchyNN-LBFGS (120) & $3.709\!\times\!10^{-3}$ & $1.427\!\times\!10^{-2}$ & 0 / --- & --- & --- & $9.08\!\times\!10^{21}$ & --- & --- & --- \\
+Standard EIM (120) & $1.090\!\times\!10^{-3}$ & $5.793\!\times\!10^{-3}$ & 10 / 10 & 23.98 & 37.23 & $8.51\!\times\!10^{9}$ & $1.34\!\times\!10^{3}$ & $4.92\!\times\!10^{6}$ & 0.0 \\
+$\PostSEIM$ (120) & $1.090\!\times\!10^{-3}$ & $5.793\!\times\!10^{-3}$ & 10 / 10 & 13.93 & 18.82 & $8.51\!\times\!10^{9}$ & $5.52\!\times\!10^{2}$ & $1.23\!\times\!10^{6}$ & 49.0 \\
+$\StageSEIM$ (120) & $1.085\!\times\!10^{-3}$ & $5.686\!\times\!10^{-3}$ & 10 / 10 & 11.75 & 17.75 & $7.21\!\times\!10^{9}$ & $6.49\!\times\!10^{2}$ & $1.07\!\times\!10^{6}$ & 240.5 \\
+Q-DEIM+exch (120) & $1.090\!\times\!10^{-3}$ & $5.793\!\times\!10^{-3}$ & 10 / 10 & 12.32 & 20.53 & $8.51\!\times\!10^{9}$ & $5.61\!\times\!10^{2}$ & $1.94\!\times\!10^{6}$ & 6.5 \\
+\addlinespace
+CauchyNN-Adam (160) & $8.497\!\times\!10^{-3}$ & $3.888\!\times\!10^{-2}$ & 0 / --- & --- & --- & $2.30\!\times\!10^{26}$ & --- & --- & --- \\
+CauchyNN-LBFGS (160) & $3.479\!\times\!10^{-3}$ & $1.423\!\times\!10^{-2}$ & 0 / --- & --- & --- & $4.90\!\times\!10^{25}$ & --- & --- & --- \\
+Standard EIM (160) & $4.667\!\times\!10^{-4}$ & $3.184\!\times\!10^{-3}$ & 10 / 10 & 28.53 & 54.73 & $8.20\!\times\!10^{12}$ & $5.27\!\times\!10^{3}$ & $8.56\!\times\!10^{6}$ & 0.0 \\
+$\PostSEIM$ (160) & $4.667\!\times\!10^{-4}$ & $3.184\!\times\!10^{-3}$ & 10 / 10 & 18.49 & 27.83 & $8.20\!\times\!10^{12}$ & $2.05\!\times\!10^{3}$ & $1.75\!\times\!10^{6}$ & 62.0 \\
+$\StageSEIM$ (160) & $4.909\!\times\!10^{-4}$ & $3.331\!\times\!10^{-3}$ & 10 / 10 & 16.15 & 31.31 & $5.88\!\times\!10^{12}$ & $2.43\!\times\!10^{3}$ & $1.72\!\times\!10^{6}$ & 383.5 \\
+Q-DEIM (160) & $4.667\!\times\!10^{-4}$ & $3.184\!\times\!10^{-3}$ & 10 / 10 & 23.07 & 33.66 & $8.20\!\times\!10^{12}$ & $4.08\!\times\!10^{3}$ & $2.74\!\times\!10^{6}$ & 0.0 \\
+Q-DEIM+exch (160) & $4.667\!\times\!10^{-4}$ & $3.184\!\times\!10^{-3}$ & 10 / 10 & 19.42 & 35.01 & $8.20\!\times\!10^{12}$ & $2.71\!\times\!10^{3}$ & $2.19\!\times\!10^{6}$ & 12.5 \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Fixed-separation exterior poles (no $S_1$) at $n=160$}} \\
+CauchyNN-PINN (160) & $2.369\!\times\!10^{-1}$ & $2.379\!\times\!10^{-1}$ & 0 / --- & --- & --- & $7.19\!\times\!10^{25}$ & --- & --- & --- \\
+CauchyNN-Ritz (160) & $1.093\!\times\!10^{-2}$ & $6.440\!\times\!10^{-2}$ & 0 / --- & --- & --- & $5.08\!\times\!10^{26}$ & --- & --- & --- \\
+Standard EIM (160) & $6.553\!\times\!10^{-3}$ & $5.054\!\times\!10^{-2}$ & 10 / 10 & 38.02 & 39.99 & $1.52\!\times\!10^{16}$ & $5.89\!\times\!10^{3}$ & $2.91\!\times\!10^{3}$ & 0.0 \\
+$\PostSEIM$ (160) & $6.553\!\times\!10^{-3}$ & $5.054\!\times\!10^{-2}$ & 10 / 10 & 22.89 & 24.40 & $1.52\!\times\!10^{16}$ & $2.89\!\times\!10^{3}$ & $1.01\!\times\!10^{3}$ & 57.5 \\
+$\StageSEIM$ (160) & $6.538\!\times\!10^{-3}$ & $5.052\!\times\!10^{-2}$ & 10 / 10 & 21.57 & 23.64 & $1.23\!\times\!10^{16}$ & $2.61\!\times\!10^{3}$ & $8.96\!\times\!10^{2}$ & 476.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{lshape_multiscale_galerkin.eps}
+\caption{L-shaped Poisson ($f=1$) multiscale Ritz--Galerkin benchmark (ten-seed medians and IQR bands, $\tau=1.05$). (a) Relative $|H^1|$ error against the $121{,}921$-DOF pure adaptive $P_2$ AFEM reference for CauchyNN-PINN, Scheme~L1 CauchyNN-Ritz (Adam and Adam+L-BFGS), and EIM/S-EIM. (b) Stiffness condition numbers in raw atom coordinates ($\kappa_2(K_{\mathrm{raw}})$) vs.\ EIM nodal coordinates ($\kappa_2(K_{\mathrm{card}})$). (c) Disjoint-probe Lebesgue constant $\widetilde\Lambda_n(Z)$.}
+\label{fig:lshape-galerkin}
+\end{figure}
+
+Table~\ref{tab:lshape-galerkin-cond} and Fig.~\ref{fig:lshape-galerkin} reveal a decisive gap in both accuracy and algebraic conditioning between EIM/S-EIM and trained CauchyNN. Under Scheme~L1 at $n=160$, Standard EIM and $\PostSEIM$ reach $4.667\times 10^{-4}$ ($L^2$) and $3.184\times 10^{-3}$ ($|H^1|$)—a $14.0\times$ / $15.9\times$ gain over fixed-separation EIM, an $18.2\times$ / $12.2\times$ gain over Scheme~L1 CauchyNN-Ritz trained by Adam ($8.497\times 10^{-3}$ / $3.888\times 10^{-2}$, $37.0\text{ s}$ GPU), and a $7.45\times$ / $4.47\times$ gain even after $300$ strong-Wolfe L-BFGS steps ($3.479\times 10^{-3}$ / $1.423\times 10^{-2}$, $47.2\text{ s}$ GPU). Even without $S_1$ (fixed-separation, $n=160$), EIM beats strong-form CauchyNN-PINN by $36.2\times$ in $L^2$ ($2.369\times 10^{-1}$) and weak-form CauchyNN-Ritz by $1.67\times$ ($1.093\times 10^{-2}$).
+
+Panel~(b) explains why CauchyNN-Ritz stagnates for $n\geq 80$: although adaptive pole training helps at low dimension ($n=20,40$), the stiffness Hessian $\kappa_2(K_{\mathrm{raw}})$ of the trained CauchyNN basis crosses the FP64 Cholesky limit before $n=80$ ($8.32\times 10^{17}$, $4/10$ Cholesky) and reaches $4.90\times 10^{25}$ at $n=160$ ($0/10$ Cholesky for $n\geq 120$), preventing both Adam and limited-memory L-BFGS from resolving finer modes. By contrast, EIM filters redundant poles offline, keeping $\kappa_2(K_{\mathrm{raw}})=8.20\times 10^{12}$ ($10/10$ raw Cholesky, $13$ orders of magnitude lower than CauchyNN).
+
+Assembling in EIM nodal coordinates \eqref{eq:nodal-assembly} lowers conditioning by another nine orders of magnitude, with all $500/500$ EIM-family Cholesky solves matching gradient-SVD $L^2$ errors within $7.29\times 10^{-10}$. For $n\in\{80,120,160\}$ in Scheme~L1, $\PostSEIM$ beats Standard EIM on all $10/10$ seeds in $\kappa_2(K_{\mathrm{card}})$ ($2.84\times$, $2.17\times$, $2.52\times$ reductions), $\kappa_2(M_{\mathrm{card}})$ (up to $4.89\times$), $\widetilde\Lambda_n(\Sigma)$, and $\widetilde\Lambda_n(Z)$ ($-49.2\%$ to $-52.6\%$); $\StageSEIM$ further cuts $\kappa_2(K_{\mathrm{raw}})$ by $28.3\%$ at $n=160$, and guarding Q-DEIM cuts $\kappa_2(K_{\mathrm{card}})$ by $33.6\%$ in $12.5$ swaps (similar $2.0\text{--}2.8\times$ gains hold on the fixed-separation pool).
+
+\FloatBarrier
+\subsection{Ten-dimensional Poisson equation: linear sampling budgets versus fixed dictionaries}\label{sec:num-poisson10d}
+
+We use the Poisson problem $-\Delta u=f$ on $\Omega=(0,1)^{10}$ with homogeneous Dirichlet data to test whether fresh sampling can replace a fixed tensor dictionary when all ten pole parameters vary independently. The common dictionary consists of the boundary-conforming atoms
+\begin{equation}\label{eq:poisson10d-dictionary}
+g_{\bm t}(\bm x)=
+\prod_{j=1}^{10}\frac{4x_j(1-x_j)}{x_j-\mu_j(t_j)},\qquad
+\mu_j(t_j)=\tfrac12+0.28t_j+0.30\,\mathrm{i},\qquad
+\bm t\in[-1,1]^{10}.
+\end{equation}
+We manufacture $f=-\Delta u_\star$ from two solutions: a rational mixture $u_\star=\operatorname{Re}\sum_{\ell=1}^{64}a_\ell g_{\bm t^{(\ell)}}$, with a separate scrambled Sobol parameter design and signed coefficients normalized by $\sum_\ell |a_\ell|=1$, and the separable sine $u_\star=\prod_{j=1}^{10}\sin(\pi x_j)$. Neither target enters the selection stage. The two targets distinguish a solution constructed from the underlying dictionary from one that does not have that construction.
+
+Standard EIM searches the same tensor dictionary at every stage, with $q=2$ or $3$ equispaced values in each parameter coordinate and no point exchanges. Randomized $\StageSEIM$ instead draws $N_k=\lceil Ak\rceil$ independent uniform parameters on $[-1,1]^{10}$ at stage $k$, selects the atom with the largest interpolation residual in that batch, and checks the point-exchange criterion with $\tau=1.05$. We use $A\in\{0.5,2,8\}$ and ten paired seeds. Batches are fresh across stages. For the same seed and stage, a smaller batch is a prefix of each larger one.
+
+All methods normalize and score the atoms on the same $1{,}024$ scrambled Sobol points. At each reported rank $n\leq240$, the real and imaginary parts of the $n$ selected atoms supply $2n$ real trial directions for both right-hand sides. We solve the same column-scaled strong-form least-squares problem on $8{,}192$ interior points using analytic Laplacians, QR and an SVD cutoff of $10^{-12}$. Relative $L^2$ and full $H^1$ errors are evaluated on a separate $32{,}768$-point scrambled Sobol design using analytic gradients.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{poisson10d_linear_stage_mixture.eps}
+\caption{$10D$ Poisson equation with the rational-mixture exact solution: relative $L^2$ (left) and full $H^1$ (right) errors at $n=20,40,\ldots,240$ selected complex atoms. Randomized Stage-S-EIM curves show medians over ten paired seeds, with vertical bars indicating the interquartile range. Standard EIM searches the fixed tensor dictionaries and is deterministic.}
+\label{fig:poisson10d-fresh}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ten-dimensional Poisson equation at $n=240$. Scores count all parameter candidates tested along one selection path. Relative errors are deterministic for the fixed dictionaries and are ten-seed medians for $\StageSEIM$.}
+\label{tab:poisson10d-fresh}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Rational mixture} & \multicolumn{2}{c}{Separable sine}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Selector & Scores & $L^2$ & $H^1$ & $L^2$ & $H^1$\\
+\midrule
+Standard EIM, $2^{10}$ & $245{,}760$ & $0.35946$ & $0.42738$ & $0.68972$ & $0.75377$\\
+Standard EIM, $3^{10}$ & $14{,}171{,}760$ & $0.11771$ & $0.15681$ & $\mathbf{0.60013}$ & $\mathbf{0.66117}$\\
+$\StageSEIM$, $A=0.5$ & $14{,}520$ & $\mathbf{0.04728}$ & $\mathbf{0.06764}$ & $0.65129$ & $0.74266$\\
+$\StageSEIM$, $A=2$ & $57{,}840$ & $0.04996$ & $0.07129$ & $0.65740$ & $0.73945$\\
+$\StageSEIM$, $A=8$ & $231{,}360$ & $0.05446$ & $0.07851$ & $0.63911$ & $0.72244$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ordering relative to the finer tensor dictionary depends on the target. At each rank in Fig.~\ref{fig:poisson10d-fresh}, each randomized budget gives smaller median errors in both norms for the rational mixture. For the sine, the finer tensor dictionary instead gives smaller terminal errors in both norms (Table~\ref{tab:poisson10d-fresh}). At $n=240$, the $A=0.5$ mixture errors are $40\%$ and $43\%$ of the corresponding $3^{10}$-dictionary errors, with $14{,}520$ rather than $14{,}171{,}760$ candidate scores. Re-evaluating all 32 terminal spaces with their coefficients unchanged on an independently scrambled $65{,}536$-point design preserves the ordering of the five methods in each of the four error columns, though not the ordering for every individual seed.
+
+\begin{remark}[What a linear sampling budget guarantees]\label{rem:poisson10d-linear-budget}
+For the separated poles in \eqref{eq:poisson10d-dictionary}, the raw parameter map is analytic and its norm on the interior selection grid is bounded away from zero. The normalization is therefore admissible by Remark~\ref{rem:pde-separation}. Theorem~\ref{thm:randomized-seim} gives a sufficient batch size that can be set before selection, without knowing the global maximum residual or storing a tensor dictionary. At fixed parameter dimension $p=10$ and prescribed rank $n$, $N_k=\lceil Ak\rceil$ retains the dictionary-space rate $E_n\leq C e^{-c n^{1/10}}$ in the selection-grid norm with probability at least $1-\zeta$, for constants depending in particular on $A$ and $\zeta$. It uses $O(n^2)$ candidate scores through rank $n$. The counts in Table~\ref{tab:poisson10d-fresh} compare searches, not execution times: fixed EIM can update stored residuals, whereas fresh batches require new atom evaluations.
+
+This is a fixed-dimension bound, not a dimension-independent rate or a necessary batch size. It neither promises a fixed fraction of the global maximum at each stage nor orders the PDE errors by $A$. Increasing $A$ from $0.5$ to $8$ lowers the median grid Lebesgue constant at $n=240$ from $42.76$ to $27.09$, yet increases both mixture errors in all ten paired runs. For the sine it lowers each error in nine of ten runs. Thus the finite-rank LSQ errors measure a different quantity from best approximation of the atom family on the selection grid. They do not establish a continuum rate, and the fixed-versus-fresh comparison does not isolate point exchange because it also changes the candidate dictionary.
+\end{remark}
+
+\FloatBarrier
+\subsection{Two-dimensional nonlinear diffusion}\label{sec:pde}
+
+We solve $-\nabla\cdot((1+\alpha u^2)\nabla u)=f$ on $\Omega=(0,1)^2$ with $u=0$ on $\partial\Omega$ and exact solution $u_\star=\sin(\pi x)\sin(\pi y)$, for $\alpha\in\{1,10,50\}$. Both methods impose the boundary condition through $\phi(x,y)=x(1-x)y(1-y)$ and use the same $55\times55$ interior collocation grid and $65\times65$ evaluation grid. The EIM implementation uses radial rational atoms $\phi(x,y)/((x-c_1)^2+(y-c_2)^2+\rho^2)$ with $\rho=0.08$ and determines their linear coefficients by damped fixed-point least squares ($100$ iterations at most, residual tolerance $10^{-3}$). CauchyNN uses complex exterior product-Cauchy neurons and jointly trains their poles and coefficients using $3{,}000$ cosine-annealed Adam epochs in \texttt{float64}. The comparison matches the number $n$ of real linear trial directions, not the dictionary itself. EIM follows the original seed-$4$ selection path, whereas CauchyNN errors are medians over ten seeds. The reported $H^1$ error is the relative gradient seminorm. The archived EIM entries report the errors at termination by stagnation or the iteration limit, rather than certifying that the nonlinear residual tolerance was attained.
+
+At $n=200$, the relative $L^2$ errors of the Adam-trained CauchyNN are $4.031\times10^{-3}$, $2.444\times10^{-2}$ and $1.562\times10^{-2}$ for $\alpha=1,10,50$, respectively, compared with EIM errors of $2.956\times10^{-4}$, $4.034\times10^{-4}$ and $4.428\times10^{-4}$ (Fig.~\ref{fig:nonlinear-diff}). These results compare the two specified approximation and solution procedures and do not isolate the effect of parameter selection on an identical dictionary.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{nonlinear_diffusion_error_curves.eps}
+\caption{Two-dimensional nonlinear diffusion: relative $L^2$ errors (left) and $H^1$-seminorm errors (right) versus $n=40,80,120,160,200$ real linear trial directions. Colors identify EIM and CauchyNN, while line styles and markers identify $\alpha=1,10,50$. EIM uses the original seed-$4$ path. CauchyNN is trained using $3{,}000$ Adam epochs, and its curves show medians over ten seeds, with vertical bars indicating interquartile ranges. Both methods use $55^2$ collocation and $65^2$ evaluation points.}
+\label{fig:nonlinear-diff}
+\end{figure}
+
+\FloatBarrier
+\subsection{Plate with a hole}\label{sec:plate}
+
+We solve plane-strain isotropic linear elasticity ($E=1$, $\nu=0.3$) on $\Omega=(-1,1)^2\setminus\overline{B_{0.2}(0)}$ with $\bm u=(\pm 1,0)$ on $x=\pm 1$, zero traction on $y=\pm 1$ and $|z|=0.2$, and a $P_3$ AFEM reference ($99{,}396$ DOFs). Two holomorphic Kolosov--Muskhelishvili (KM) potentials \citep{Muskhelishvili1953} pair $n=100$ EIM/S-EIM exterior poles $q_p(z)=(z-p)^{-1}$ with a $78$-mode polynomial--Laurent backbone via weighted boundary least squares. Across five seeds, we compare $700$ interior candidates against the same points plus $1{,}764$ boundary candidates. On $X_{100}=\operatorname{span}\{(z-p_j)^{-1}\}_{j=1}^{100}$,
+\begin{equation}\label{eq:cauchy-cardinal-modulus}
+|h_i(z)| = \frac{\prod_{j=1}^n |x_i-p_j|}{\prod_{j\neq i}|x_i-x_j|}
+           \frac{\prod_{j\neq i}|z-x_j|}{\prod_{j=1}^n |z-p_j|}.
+\end{equation}
+By the maximum modulus principle, $\widetilde\Lambda_{100}(\overline{\Omega})=\widetilde\Lambda_{100}(\partial\Omega)$, which dyadic branch-and-bound certifies to relative width $<0.1\%$ across all $50$ operators (verified in $70$-digit arithmetic to $1.43\times 10^{-14}$).
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Perforated elastic plate at $n=100$ (five-seed medians). Top: certified continuous enclosures of $\widetilde\Lambda_{100}(\overline{\Omega})$ (width $<0.1\%$, excluding the $78$ backbone modes). Bottom: $\StageSEIM$ relative $L^2$ displacement ($e_u$) and Frobenius stress ($e_\sigma$) discrepancies vs.\ $P_3$ AFEM ($99{,}396$ DOFs).}
+\label{tab:plate-grid}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Scalar selector & Interior-only $\widetilde\Lambda_{100}(\overline{\Omega})$ & Boundary-enriched $\widetilde\Lambda_{100}(\overline{\Omega})$ \\
+\midrule
+Standard EIM & $[1497.90,\,1499.41]$ & $[4.0571,\,4.0613]$ \\
+$\PostSEIM$  & $[1266.08,\,1267.35]$ & $[4.0571,\,4.0613]$ \\
+$\StageSEIM$ & $[1128.86,\,1129.99]$ & $[4.0571,\,4.0613]$ \\
+Q-DEIM       & $[1266.08,\,1267.35]$ & $[4.8928,\,4.8978]$ \\
+Strong RRQR  & $[1266.08,\,1267.35]$ & $[4.5186,\,4.5232]$ \\
+\midrule
+$\StageSEIM$ field errors ($e_u$ / $e_\sigma$) & $3.842\!\times\!10^{-4}$ / $1.079\!\times\!10^{-2}$ & $3.614\!\times\!10^{-4}$ / $9.245\!\times\!10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{plate_von_mises.eps}
+\caption{Plane-strain von Mises stress on the perforated plate (seed $2028$, $n=100$): $P_3$ AFEM reference, boundary-enriched $\StageSEIM$ KM reconstruction, and absolute difference.}
+\label{fig:plate-stress}
+\end{figure}
+
+In Table~\ref{tab:plate-grid}, interior-only grids leave certified constants above $10^3$ because holomorphic cardinal functions peak on $\partial\Omega$, whereas boundary enrichment cuts the median to $[4.0571,4.0613]$ (discrete probe: $3.94$). Fig.~\ref{fig:plate-stress} confirms accurate stress resolution around the hole ($e_u=3.614\times 10^{-4}$, $e_\sigma=9.245\times 10^{-3}$, $e_{H^1}=9.993\times 10^{-3}$ for boundary-enriched $\StageSEIM$; Standard EIM's boundary residual shifts from $2.029\times 10^{-3}$ to $1.249\times 10^{-2}$ under enrichment).
+
+Under the identical KM holomorphic representation, boundary quadrature, and five-seed pole initialization law ($60\%$ hole poles $|p|\leq 0.18$, $30\%$ box poles, $10\%$ corner poles), Table~\ref{tab:plate-rfm-eim} compares boundary-enriched $\StageSEIM$ (Tikhonov-QR solve, $\lambda=10^{-12}$) against matched KM-CauchyNN, which jointly optimizes the column-normalized KM coefficients and exterior poles (projected outside $\overline{\Omega}$ with margin $0.02$) on the weighted boundary loss by $3{,}000$ Adam epochs plus $300$ guarded L-BFGS steps in \texttt{float64}. On the $78$-mode \texttt{P71\_L6} backbone, $\StageSEIM$ improves monotonically with $n$ and outperforms KM-CauchyNN at every rank across all three norms: at $n=100$, $\StageSEIM$ reaches $e_u=3.614\times 10^{-4}$, $e_{H^1}=9.993\times 10^{-3}$, and $e_\sigma=9.245\times 10^{-3}$, improving on Adam+L-BFGS KM-CauchyNN by $2.66\times$ in displacement and $2.12\times$ in stress ($5.90\times$ and $2.94\times$ over Adam; $16.3\text{--}22.9\text{ s}$ GPU training) while cutting $\kappa_2(A_w)$ by $3.4\times 10^4\times$ ($4.80\times 10^{17}$ vs.\ $1.64\times 10^{22}$). On the minimal $6$-mode backbone ($\{z^m\}_{m=0}^3\cup\{z^{-1},z^{-2}\}$), unnormalized scalar $\StageSEIM$ still lowers $\kappa_2(A_w)$ by $33\times$ ($1.90\times 10^{16}$ vs.\ $6.24\times 10^{17}$), whereas KM-CauchyNN attains smaller field error ($2.360\times 10^{-3}$ / $2.745\times 10^{-2}$ vs.\ $4.009\times 10^{-2}$ / $1.590\times 10^{-1}$) because unnormalized scalar selection favors large-modulus exterior poles; a boundary-residual greedy (Block-OMP) diagnostic on the same $6$-mode backbone reaches $e_u=3.484\times 10^{-4}$ and $e_\sigma=7.376\times 10^{-3}$.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Perforated elastic plate KM accuracy and weighted boundary-LSQ conditioning vs.\ $99{,}396$-DOF $P_3$ AFEM (five-seed medians, boundary-enriched $\StageSEIM$ vs.\ matched KM-CauchyNN under identical holomorphic ansatz, boundary loss, and pole initialization).}
+\label{tab:plate-rfm-eim}\label{tab:plate-cauchynn-eim}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method ($n$ poles / total modes) & Rel.\ $L^2$ ($e_u$) & Rel.\ $H^1$ & Rel.\ stress ($e_\sigma$) & $\kappa_2(A_w)$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{78-mode polynomial--Laurent backbone (\texttt{P71\_L6})}} \\
+Backbone only ($0$ / $78$) & $4.182\!\times\!10^{-4}$ & $1.251\!\times\!10^{-2}$ & $1.183\!\times\!10^{-2}$ & --- \\
+$\StageSEIM$ ($40$ / $118$) & $3.930\!\times\!10^{-4}$ & $1.184\!\times\!10^{-2}$ & $1.106\!\times\!10^{-2}$ & --- \\
+KM-CauchyNN ($40$ / $118$, L-BFGS) & $1.214\!\times\!10^{-3}$ & $2.290\!\times\!10^{-2}$ & $2.085\!\times\!10^{-2}$ & --- \\
+$\StageSEIM$ ($60$ / $138$) & $3.797\!\times\!10^{-4}$ & $1.100\!\times\!10^{-2}$ & $1.020\!\times\!10^{-2}$ & --- \\
+KM-CauchyNN ($60$ / $138$, L-BFGS) & $1.191\!\times\!10^{-3}$ & $2.270\!\times\!10^{-2}$ & $2.088\!\times\!10^{-2}$ & --- \\
+$\StageSEIM$ ($80$ / $158$) & $3.640\!\times\!10^{-4}$ & $1.013\!\times\!10^{-2}$ & $9.354\!\times\!10^{-3}$ & --- \\
+KM-CauchyNN ($80$ / $158$, L-BFGS) & $1.079\!\times\!10^{-3}$ & $2.174\!\times\!10^{-2}$ & $2.004\!\times\!10^{-2}$ & --- \\
+$\StageSEIM$ ($100$ / $178$) & $3.614\!\times\!10^{-4}$ & $9.993\!\times\!10^{-3}$ & $9.245\!\times\!10^{-3}$ & $4.80\!\times\!10^{17}$ \\
+KM-CauchyNN ($100$ / $178$, Adam) & $2.132\!\times\!10^{-3}$ & $3.129\!\times\!10^{-2}$ & $2.715\!\times\!10^{-2}$ & $6.36\!\times\!10^{21}$ \\
+KM-CauchyNN ($100$ / $178$, L-BFGS) & $9.618\!\times\!10^{-4}$ & $2.128\!\times\!10^{-2}$ & $1.960\!\times\!10^{-2}$ & $1.64\!\times\!10^{22}$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Minimal 6-mode backbone ($\{z^m\}_{m=0}^3\cup\{z^{-1},z^{-2}\}$)}} \\
+Backbone only ($0$ / $6$) & $2.266\!\times\!10^{-1}$ & $4.280\!\times\!10^{-1}$ & $2.257\!\times\!10^{-1}$ & --- \\
+$\StageSEIM$ ($100$ / $106$) & $4.009\!\times\!10^{-2}$ & $1.790\!\times\!10^{-1}$ & $1.590\!\times\!10^{-1}$ & $1.90\!\times\!10^{16}$ \\
+KM-CauchyNN ($100$ / $106$, Adam) & $3.610\!\times\!10^{-3}$ & $4.182\!\times\!10^{-2}$ & $3.601\!\times\!10^{-2}$ & $4.73\!\times\!10^{17}$ \\
+KM-CauchyNN ($100$ / $106$, L-BFGS) & $2.360\!\times\!10^{-3}$ & $3.013\!\times\!10^{-2}$ & $2.745\!\times\!10^{-2}$ & $6.24\!\times\!10^{17}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pde-rfm-eim-summary} synthesizes CauchyNN versus EIM/S-EIM across Sections~\ref{sec:num-lshape-3d}--\ref{sec:plate}. Although second-order L-BFGS polish improves substantially over Adam and matches EIM on the mildly nonlinear smooth diffusion case ($\alpha=1$), the unscreened pole matrices generated during gradient training become severely ill-conditioned ($\kappa_2\sim 10^{22}\text{--}10^{26}$, $\mathrm{rcond}\sim 10^{-28}\text{--}10^{-30}$), causing CauchyNN to plateau across singular, strongly nonlinear, and elasticity benchmarks. By decoupling offline pole screening from direct linear solves, EIM/S-EIM consistently achieves $2.7\text{--}36\times$ lower PDE errors alongside orders-of-magnitude better algebraic conditioning, direct Cholesky reliability, and certified Lebesgue control.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Cross-benchmark synthesis of CauchyNN (Adam+L-BFGS, with Adam in parentheses) versus EIM/S-EIM accuracy and algebraic conditioning across the three direct PDE experiments (Sections~\ref{sec:num-lshape-3d}--\ref{sec:plate}).}
+\label{tab:pde-rfm-eim-summary}\label{tab:pde-cauchynn-eim-summary}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\toprule
+PDE benchmark & CauchyNN error & EIM / S-EIM error & Accuracy \& conditioning gain \\
+\midrule
+L-shape fixed-sep ($n=160$) & $1.09\!\times\!10^{-2}$ ($1.62\!\times\!10^{-2}$) & $6.55\!\times\!10^{-3}$ ($L^2$) & $1.7\text{--}2.5\times$ ($36\times$ vs.\ PINN); $\kappa_2$: $5.1\!\times\!10^{26}$ vs.\ $2.9\!\times\!10^{3}$ \\
+L-shape Scheme~L1 ($n=160$) & $3.48\!\times\!10^{-3}$ ($8.50\!\times\!10^{-3}$) & $4.67\!\times\!10^{-4}$ ($L^2$) & $7.5\text{--}18.2\times$ lower $L^2$; $\kappa_2$: $4.9\!\times\!10^{25}$ (0/10) vs.\ $2.1\!\times\!10^{3}$ (10/10) \\
+2D nonlin.\ diff.\ ($\alpha=1$) & $2.98\!\times\!10^{-4}$ ($4.03\!\times\!10^{-3}$) & $2.96\!\times\!10^{-4}$ ($L^2$) & Matches L-BFGS ($13.6\times$ vs.\ Adam); $\mathrm{rcond}$ $10^{17}\times$ higher \\
+2D nonlin.\ diff.\ ($\alpha=50$) & $3.07\!\times\!10^{-3}$ ($1.56\!\times\!10^{-2}$) & $4.43\!\times\!10^{-4}$ ($L^2$) & $6.9\text{--}35.3\times$ lower $L^2$; $\mathrm{rcond}$ $10^{17}\times$ higher \\
+Plate (\texttt{P71\_L6}, $n=100$) & $9.62\!\times\!10^{-4}$ / $1.96\!\times\!10^{-2}$ & $3.61\!\times\!10^{-4}$ / $9.25\!\times\!10^{-3}$ & $2.7\text{--}5.9\times$ ($e_u$), $2.1\text{--}2.9\times$ ($e_\sigma$); $\kappa_2(A_w)$ $3.4\!\times\!10^{4}\times$ lower \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+%% =========================================================================
+\section{Conclusion}\label{sec:conclusion}
+%% =========================================================================
+
+We introduced determinant-increasing single-point exchange stabilization for fixed-space, stagewise, and randomized EIM, proving finite termination and the sharp linear bound $\Lambda_n\leq\tau n$ ($\leq n$ at $\tau=1$ on finite grids) at unchanged trial space and online cost. Beyond the general entropy estimates, stagewise stabilization preserves the analytic width exponent $1/p$ for separated rational spaces selected on a complex neighborhood---avoiding the additional coefficient covering that yields $1/(p+1)$ in convex-hull entropy arguments and upgrading one-parameter rational EIM from conditional $e^{-\beta n^{1/2}}$ decay to unconditional pure exponential $e^{-c' n}$ convergence. For fixed parameter dimension, fresh uniform batches growing linearly with the stage retain this exponent at a prescribed rank with high probability. This is a result about the final space, not the quality of every individual residual maximization. The interpolation and PDE benchmarks separately assess approximation, noise amplification, and nodal-basis conditioning. Future work includes continuous stability certificates on finite-element meshes, energy-norm GEIM for neural dictionaries, and nonlinear elastodynamics.
+
+\section*{Data and code availability}
+All selector codes, matched-seed data, reference-solve audits, and continuous certificate verifiers reproducing every table and figure are archived with the project.
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{stabilized_eim_cmame_refs}
+
+\end{document}

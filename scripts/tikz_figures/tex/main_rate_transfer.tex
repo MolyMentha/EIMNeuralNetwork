@@ -1,0 +1,73 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize,
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-2pt},
+    legend style={font=\scriptsize, draw=none, fill=none, cells={anchor=west}},
+    axis line style={line width=0.6pt, black!80},
+    tick style={line width=0.5pt, black!75},
+    major grid style={line width=0.35pt, black!12},
+    minor grid style={line width=0.25pt, black!6},
+    grid=major,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis on top,
+  }
+}
+\definecolor{cGray}{RGB}{102,102,102}
+\definecolor{cOrange}{RGB}{255,128,14}
+\definecolor{cBlue}{RGB}{0,107,164}
+\definecolor{cPurple}{RGB}{95,70,144}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.65cm},
+  width=6.6cm, height=4.6cm,
+  ymode=log,
+  xlabel={Number of atoms $n$},
+  ylabel={Relative $H^2$ error},
+  yminorticks=false,
+]
+\nextgroupplot[
+  title={(a) Dictionary approximation, $p=2$},
+  xtick={0,50,100,150,200},
+  ytick={1e-13,1e-10,1e-7,1e-4,1e-1},
+  ymin=1e-15, ymax=2e-1,
+  xmin=-5, xmax=235,
+  legend columns=1,
+  legend pos=north east,
+  legend style={font=\scriptsize, row sep=-1pt, /pgfplots/legend image post style={scale=0.65}},
+]
+\addplot[color=cGray, line width=1.1pt, mark=o, mark repeat=2, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(4,0.032807946) (9,0.032782792) (16,0.0011844158) (25,0.0011219127) (36,3.9849531e-05) (49,1.3456644e-06) (64,5.1318235e-08) (81,2.9711598e-08) (100,7.1403822e-10) (121,2.7383824e-10) (144,7.074201e-11) (169,2.8753945e-13) (196,1.5480115e-14) (225,2.3456367e-15)};
+\addlegendentry{Chebyshev}
+\addplot[color=cOrange, line width=1.1pt, mark=square*, mark repeat=1, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(4,0.00093737406) (9,1.8697213e-07) (16,3.0982055e-10) (25,5.4037252e-12)};
+\addlegendentry{full EIM}
+\addplot[color=cBlue, line width=1.1pt, mark=diamond*, mark repeat=1, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(4,0.0005026242) (9,2.3936321e-06) (16,3.4654005e-10) (25,2.2423083e-12)};
+\addlegendentry{randomized EIM}
+\addplot[color=cPurple, line width=1.1pt, mark=triangle*, mark repeat=2, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(4,0.00032801044) (9,2.3881159e-06) (16,2.9401392e-09) (25,1.9303858e-11) (36,8.6972575e-12) (49,1.4892663e-12) (64,8.7356916e-14) (81,6.0277222e-14) (100,3.1317536e-14) (121,3.5286965e-14) (144,3.624805e-14) (169,3.5486815e-14) (196,3.656023e-14) (225,3.7120085e-14)};
+\addlegendentry{iid random}
+\nextgroupplot[
+  title={(b) Transfer to the Poisson solver},
+  xtick={4,9,16,25},
+  ytick={1e-12,1e-10,1e-8,1e-6,1e-4},
+  ymin=1e-12, ymax=5e-4,
+  xmin=3, xmax=26,
+  legend pos=south west,
+  legend style={font=\scriptsize, row sep=-1pt, /pgfplots/legend image post style={scale=0.65}},
+]
+\addplot[color=cGray, line width=1.1pt, mark=o, mark size=1.9pt, mark options={solid, fill=white}] coordinates {(4,0.00010555581) (9,2.08174e-06) (16,3.4550467e-10) (25,2.7545279e-12)};
+\addlegendentry{best fit in $H^2$}
+\addplot[color=cBlue, line width=1.1pt, mark=diamond*, mark size=1.9pt, mark options={solid, fill=white}] coordinates {(4,0.00010555859) (9,2.0817765e-06) (16,3.4550894e-10) (25,2.7545355e-12)};
+\addlegendentry{strong LSQ}
+\addplot[color=cOrange, line width=1.1pt, mark=square*, mark size=1.9pt, mark options={solid, fill=white}] coordinates {(4,0.00016910058) (9,3.9433389e-06) (16,5.5258654e-08) (25,6.1854435e-08)};
+\addlegendentry{Galerkin}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

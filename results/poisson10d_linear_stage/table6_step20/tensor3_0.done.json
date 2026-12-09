@@ -1,0 +1,11 @@
+{
+  "source_checkpoint_sha256": "714b0afe247ae647eccbf45dc7ac69e249e0d75d4c8d238e51e1e0ca1a708fa2",
+  "source_script_sha256": "78db9b0eeee9a170480d97230bd812fc0424644bb6069959357e17f527a3302e",
+  "source_checkpoint": "D:\\CodexProjects\\EIM_PDE 2\\results\\poisson10d_linear_stage\\fixed\\tensor3_0.npz",
+  "no_selection_rerun": true,
+  "control_max_relative_difference": 3.4416913763379853e-15,
+  "sha256": {
+    "tensor3_0.npz": "0675b22cf77b579b6f964621a95119ae33079785c2e282f293c87dcb9fe74a79",
+    "tensor3_0_raw.csv": "8b6ec0a8f981c52dd5a1353ee0ee51d8052ca6a359346d7dba0b0d65e576c89e"
+  }
+}

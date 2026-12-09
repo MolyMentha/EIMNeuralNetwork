@@ -1,0 +1,44 @@
+{
+  "level": "refined",
+  "geometry": "affine triangles; hole boundary vertices at r=.2; stress integrated on true circle within material",
+  "vertices": 13052,
+  "triangles": 25607,
+  "dofs": 231954,
+  "matrix_nnz": 7801490,
+  "top_edges": 150,
+  "hole_vertices": 96,
+  "baseline": 2.954441248448206,
+  "domain_area": 3.874425991878125,
+  "archived_baseline_displacement_max_abs_diff": null,
+  "signed_nodal_gain_l1": 0.35025395668508497,
+  "max_direct_adjoint_abs_diff": 1.0116907311896739e-14,
+  "arc_vector_q8_to_q16_rel": 1.0295087984890389e-14,
+  "max_full_profile_top_q12_to_q24_abs_diff": 5.551115123125783e-17,
+  "direct_tests": [
+    {
+      "center": -0.8,
+      "width": 0.075,
+      "full_qoi": 2.956885218396483
+    },
+    {
+      "center": -0.35,
+      "width": 0.18,
+      "full_qoi": 2.8970891725642285
+    },
+    {
+      "center": 0.0,
+      "width": 0.35,
+      "full_qoi": 2.7870639393407797
+    },
+    {
+      "center": 0.4,
+      "width": 0.075,
+      "full_qoi": 2.9406531205583044
+    },
+    {
+      "center": 0.8,
+      "width": 0.28,
+      "full_qoi": 2.941231394945404
+    }
+  ]
+}

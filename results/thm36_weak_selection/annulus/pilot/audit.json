@@ -1,0 +1,24 @@
+{
+  "run_complete": true,
+  "state_rows": 4,
+  "batch_rows": 448,
+  "conditional_rows": 56,
+  "pair_rows": 28,
+  "exact_seed_and_rank_coverage": true,
+  "nested_count_monotonicity": true,
+  "zero_rank_all_successes": true,
+  "tau_check_stabilized": true,
+  "max_recomputation_relative_error": 7.637655736058996e-15,
+  "max_relative_improvement_over_both_sobol_maxima": 0.2215721969162363,
+  "max_MC_to_reference_ratio": 1.0,
+  "max_cardinal_interpolation_defect": 4.750019890532201e-15,
+  "artifacts": {
+    "batch_trials.csv.gz": "4b246f07562dec0540c30aad3d755c6e2db3a43aacba83dbaa27faf1ecad1dd8",
+    "conditional_results.csv": "27b95f3c4178e219f07f2fdd44d64152b4fecd7386c223f7b7c0f6d1732ddae0",
+    "frozen_states.json": "16fc30b8de8716de3e5e9bdaa15fdf3273a11e4fa5a95cc3cc9435c9d3f92388",
+    "paired_counts.csv": "1c2ee5c9c2a6ef6333e99c81c79e31ee720f2a9da80ae51c3d0a31c1c1f636b6",
+    "protocol.json": "61f941b470954bcbfd3f1ac401df0dde86c19ce3258ea8d73ab0779278b92845",
+    "states.csv": "8c58d16918d84a0ac9d56a5b56c6e3366db361a72fb26d613d36f8eb4031672c",
+    "summary.csv": "c5e3d0a1e9850c73eb9858f81f4a524be9417c9174a466c3f758254dc64327d8"
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "study":"Equal-measurement traction reconstruction on the plate with a hole; numerical experiment, not a manuscript edit",
+ "domain":"[-1,1]^2 minus radius 0.2 hole; plane strain E=1, nu=0.3; preexisting side displacements unchanged",
+ "load":"top edge (0,g), g=(1-x^2)^2 w^2/((x-c)^2+w^2); other original traction-free boundaries unchanged",
+ "observable":"signed arc mean of tangential-tangential stress on the upper hole arc [pi/3,2pi/3]; compare total QoI and increment above unloaded baseline",
+ "candidate_nodes":"513 ascending Chebyshev-Lobatto coordinates; endpoints included, zero load there",
+ "centers":[-0.8,0.8],"widths":[0.075,0.35],
+ "training":"Latin hypercube of 256 distinct profiles per seed (linear scaling in both coordinates), no rescaling of functions, no label/QoI information",
+ "seeds":[1,2,3,4,5],"ranks":[5,10,15,20,25,30,40],"tau":1.05,"srrqr_f":1.05,
+ "methods":["standard","post","stage","qdeim","srrqr"],
+ "scope":"standard/post/qdeim/srrqr share ordinary-EIM column space at each rank; Stage owns a feedback-dependent space; all use n scalar online measurements",
+ "test":"fixed cartesian parameter grid of 21 centers and 11 widths, including endpoints. Same 231 profiles for all methods and seeds",
+ "noise":"absolute additive scalar traction errors at selected coordinates; eta=0,1e-4,1e-3,1e-2 in stress units. Exact induced infinity-to-abs QoI gain; deterministic worst total error and 128 common uniform[-1,1] candidate-noise fields per training seed",
+ "reference":"full analytic traction assembled on each of two P3 levels, not a reference generated from any interpolation; discrete physics, not exact continuum stress",
+ "cost":"point evaluation counts, accepted exchanges, factor/condition diagnostics, no wall-clock comparison",
+ "cert_scope":"independent continuous certificate for holomorphic scalar pole cardinal functions of original plate; additionally certify load-interpolation Lebesgue functions on x in [-1,1]. Neither operator norm is a stress error certificate; stress noise gain is computed by adjoint."
+}

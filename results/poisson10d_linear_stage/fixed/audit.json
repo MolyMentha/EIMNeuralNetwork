@@ -1,0 +1,17 @@
+{
+  "complete_verified": true,
+  "same_old_prefix_through_n": 80,
+  "old_audit_sha256": "8e2ec4642913787c37372647574d80d2d12194a1198f3a01446ed4bcd435753f",
+  "source_sha256": "3030f854078c57d2d40b7887c45a7956e3658e91dc7fcc68d95e0201a4e1d7ba",
+  "core_10p_sha256": "4732c4e79edf53da7cf98dbb7a67a5763340252c81790606201e26be9e13cae9",
+  "core_eim_sha256": "4da76fe6d6878cf8aefb6c2c9abc97f4cef89d95ea5adc4ad0f148fa9e1fd92e",
+  "sha256": {
+    "memory.csv": "276952834ec8d12f6b2d62518f6a7d331d581ac2c8aac07450c38d41b0b04867",
+    "raw.csv": "99d3de6bd4dc5fdc48fa34bcf937681b893119e0b4ed5c2d88976b0d00d7c27e",
+    "steps.csv": "8df54311ed49019c02f8a6727fc16aaa65e4fde64bf471d1bee867cf56cf51f2",
+    "tensor2_0.npz": "5c172c0197558e4842714edfc556b932d5e7aa8235b8d7bd31b8e16152f04181",
+    "tensor2_dictionary.npy": "b881cf7e4aaed68502fe48156700e283d3e8960587dd67d5cf6726018dd470bf",
+    "tensor3_0.npz": "714b0afe247ae647eccbf45dc7ac69e249e0d75d4c8d238e51e1e0ca1a708fa2",
+    "tensor3_dictionary.npy": "160a266e11079108b4718468a2578846276bc2e6e01bb23eb88741d9ef93a7f6"
+  }
+}

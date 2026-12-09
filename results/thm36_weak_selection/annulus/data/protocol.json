@@ -1,0 +1,54 @@
+{
+  "label": "continuous two-annulus parameters; discrete spatial score; lower numerical reference for max",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "ranks_before_enrichment": [
+    0,
+    8,
+    16,
+    32,
+    49
+  ],
+  "theta": [
+    0.8,
+    0.9
+  ],
+  "budgets": [
+    1,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "repeats_per_state_per_budget": 256,
+  "exact_pairing": true,
+  "nested_budgets": true,
+  "spatial_candidate_points": 1024,
+  "independent_spatial_points": 4096,
+  "reference_parameter_scramble_sizes": [
+    8192,
+    16384
+  ],
+  "refinement_starts": 8,
+  "independent_mass_diagnostic_samples": 8192,
+  "dictionary": "product Cauchy with (1-x^2)(1-y^2); normalized on training points before selection",
+  "law": "iid radial U[1.35,1.85] and angle U[0,2*pi) per coordinate (two poles)",
+  "frozen_space": "archive ordinary randomized EIM prefixes; Post-S-EIM applied to identical columns",
+  "tau": 1.05,
+  "parameter_search_status": "not certified",
+  "sampling_seed_base": 3624557,
+  "train_sobol_seed": "5000 + archive seed",
+  "independent_spatial_seed": "9000 + archive seed",
+  "reference_id": "Sobol starts keyed by SeedSequence(SEED_BASE, seed); optimized before measuring success",
+  "information_stops": "reference and held-out samples independent and no failed seed/width filtered",
+  "source_sha256": "c6ffbc0c197544bc19deccf0872d733cb04753da27bb27afbd073655291fcbd6",
+  "archive_code_sha256": "cb1399e6ae85c7a053e201cf3738de0a921f356f5472cc66137710a6f3c9481e",
+  "exchange_code_sha256": "c825af90d88403370a23ec37f83f6f82bc8d844029a7cfaca4379ee12442ef01"
+}

@@ -1,0 +1,2 @@
+reference_pair,coarse_dofs,fine_dofs,coarse_elements,fine_elements,stress_self_error,hoop_self_error
+P3_level_1_to_2,99360,99396,10924,10928,0.00351427813445442,2.49063694466547e-05

@@ -1,0 +1,33 @@
+{
+  "mesh_RMS_total_local_discrepancy": 0.09173933692658362,
+  "mesh_RMS_increment_discrepancy": 0.004430823091104874,
+  "fine_increment_rms": 0.17600085514009936,
+  "mesh_RMS_increment_discrepancy_relative": 0.0251750088803709,
+  "mesh_max_increment_discrepancy": 0.009298834151714674,
+  "fine_pairwise_trace_jump_rms": 0.00033013110059421254,
+  "native_pairwise_trace_jump_rms": 0.0013952805313598737,
+  "operators": 175,
+  "ranks": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    40
+  ],
+  "measured_coordinates": "inherited frozen scalar traction sensors",
+  "case_evaluations": 80850,
+  "status": "verified",
+  "input_hashes": {
+    "PlateHole_KM_StrictStandardRandomizedEIM_P3AFEM100k_N100_DictN2_Crand1_nu03_p3afem100k_results.mat": "c28f7a651502c130852faadbf42230c3299285e244aa1b35689e448eb8706fb4",
+    "design.npz": "831f47704c39dfdcafcc840326f10b3256590c91f3e2f1309c2e866ca7464a4c",
+    "operators.json": "ab57cfa054c82e7631543a62fc8c48d58a1ef84ba938ac51233db7516d12a849",
+    "by_operator.csv": "1051ee290cc098cdad6080b34599dcf86c58163be6bf4eacbb5105931b2156ce",
+    "build_response.py": "2364de2c8900610075721e032b24c430600b0a6ddd45a6fb896a0bf108800cc2"
+  },
+  "source_sha256": "2f3b19b6d4566bcc5c92c23d1385077d62954c41f769690302047f454757aa0c",
+  "python": "3.14.5",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1"
+}

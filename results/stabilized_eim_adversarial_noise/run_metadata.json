@@ -1,0 +1,28 @@
+{
+  "quick": false,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "n_values": [
+    10,
+    20,
+    40,
+    60,
+    80
+  ],
+  "n_train": 2048,
+  "n_test": 32768,
+  "random_draws": 64,
+  "random_rows": 8192,
+  "tau": 1.05,
+  "max_adversarial_identity_error": 7.543166295799027e-16
+}

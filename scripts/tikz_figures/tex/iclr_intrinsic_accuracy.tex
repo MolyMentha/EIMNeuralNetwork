@@ -1,0 +1,87 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{
+  every axis/.append style={
+    font=\footnotesize,
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-2pt},
+    legend style={font=\scriptsize, draw=none, fill=none, cells={anchor=west}},
+    axis line style={line width=0.6pt, black!80},
+    tick style={line width=0.5pt, black!75},
+    major grid style={line width=0.35pt, black!12},
+    minor grid style={line width=0.25pt, black!6},
+    grid=major,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis on top,
+  }
+}
+\definecolor{cP0}{RGB}{71,19,101}
+\definecolor{cP1}{RGB}{59,82,139}
+\definecolor{cP2}{RGB}{33,145,140}
+\definecolor{cP3}{RGB}{53,183,121}
+\definecolor{cP4}{RGB}{144,215,67}
+\definecolor{cP5}{RGB}{201,184,20}
+\definecolor{cD0}{RGB}{0,107,164}
+\definecolor{cD1}{RGB}{62,188,210}
+\definecolor{cD2}{RGB}{255,128,14}
+\definecolor{cD3}{RGB}{200,82,0}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.60cm},
+  width=6.6cm, height=4.6cm,
+  ymode=log,
+  yminorticks=false,
+  ylabel={Median relative $|H^1|$ error},
+]
+\nextgroupplot[
+  title={(a) Intrinsic dimension at $d=20$},
+  xlabel={Selected complex atoms $n$},
+  xtick={10,20,40,80},
+  xmin=6, xmax=84,
+  ytick={1e-9,1e-7,1e-5,1e-3,1e-1},
+  ymin=1e-11, ymax=1.2,
+  legend columns=2,
+  legend pos=south east,
+  legend style={font=\scriptsize, column sep=4pt, /pgfplots/legend image post style={scale=0.65}},
+]
+\addplot[color=cP0, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,2.8851682e-05) (20,8.4486651e-11)};
+\addlegendentry{$p=1$}
+\addplot[color=cP1, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,0.031863526) (20,0.0038165004) (40,0.0001908252) (80,1.3302949e-06)};
+\addlegendentry{$p=2$}
+\addplot[color=cP2, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,0.1313782) (20,0.040253639) (40,0.016382689) (80,0.0038510659)};
+\addlegendentry{$p=4$}
+\addplot[color=cP3, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,0.13131635) (20,0.074089701) (40,0.041022041) (80,0.019336822)};
+\addlegendentry{$p=8$}
+\addplot[color=cP4, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,0.15360817) (20,0.067814193) (40,0.045691942) (80,0.028224271)};
+\addlegendentry{$p=12$}
+\addplot[color=cP5, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(10,0.59540022) (20,0.54368172) (40,0.42622778) (80,0.4221895)};
+\addlegendentry{$p=20$}
+\nextgroupplot[
+  title={(b) Ambient dimension at $p=2$},
+  xlabel={Ambient dimension $d$},
+  xtick={2,5,10,20,40},
+  xmin=0.5, xmax=42,
+  ytick={1e-9,1e-7,1e-5,1e-3,1e-1},
+  ymin=1e-10, ymax=2.5e-1,
+  legend columns=2,
+  legend pos=south east,
+  legend style={font=\scriptsize, column sep=4pt, /pgfplots/legend image post style={scale=0.65}},
+]
+\addplot[color=cD0, line width=1.1pt, mark=o, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(2,0.00246409) (5,0.0067397605) (10,0.016838707) (20,0.031863526) (40,0.09972685)};
+\addlegendentry{$n=10$}
+\addplot[color=cD1, line width=1.1pt, mark=square*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(2,8.7320261e-05) (5,0.00065626699) (10,0.0020215563) (20,0.0038165004) (40,0.012834286)};
+\addlegendentry{$n=20$}
+\addplot[color=cD2, line width=1.1pt, mark=diamond*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(2,6.4996791e-07) (5,1.6416944e-05) (10,5.7060617e-05) (20,0.0001908252) (40,0.00060140228)};
+\addlegendentry{$n=40$}
+\addplot[color=cD3, line width=1.1pt, mark=triangle*, mark size=1.8pt, mark options={solid, fill=white}] coordinates {(2,3.3752815e-10) (5,6.7149495e-08) (10,4.2778576e-07) (20,1.3302949e-06) (40,5.9726535e-06)};
+\addlegendentry{$n=80$}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

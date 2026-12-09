@@ -1,0 +1,105 @@
+{
+  "operators": 175,
+  "ordered_witness_sets": 55,
+  "unordered_seed_atom_sets": 47,
+  "scope": "continuous scalar top-edge load on [-1,1]; any n unisolvent point evaluations",
+  "rank40_seed_statistics": {
+    "post": {
+      "L": {
+        "median": 1.28232,
+        "min": 1.23975,
+        "max": 1.33619
+      },
+      "U": {
+        "median": 2.5742909134558354,
+        "min": 2.377868118072372,
+        "max": 2.937962413849395
+      },
+      "ratio": {
+        "median": 1.980482765789246,
+        "min": 1.779588320577442,
+        "max": 2.2928648798918294
+      }
+    },
+    "qdeim": {
+      "L": {
+        "median": 1.28232,
+        "min": 1.23975,
+        "max": 1.33619
+      },
+      "U": {
+        "median": 2.2961112838535227,
+        "min": 2.1773358555829603,
+        "max": 2.3775639679461307
+      },
+      "ratio": {
+        "median": 1.779360695669127,
+        "min": 1.6750927856588635,
+        "max": 1.8520760506985465
+      }
+    },
+    "srrqr": {
+      "L": {
+        "median": 1.28232,
+        "min": 1.23975,
+        "max": 1.33619
+      },
+      "U": {
+        "median": 2.2961112838535227,
+        "min": 2.1773358555829603,
+        "max": 2.3775639679461307
+      },
+      "ratio": {
+        "median": 1.779360695669127,
+        "min": 1.6750927856588635,
+        "max": 1.8520760506985465
+      }
+    },
+    "stage": {
+      "L": {
+        "median": 1.28234,
+        "min": 1.23975,
+        "max": 1.33612
+      },
+      "U": {
+        "median": 2.5340965332944014,
+        "min": 2.4378290478321247,
+        "max": 2.789355246936211
+      },
+      "ratio": {
+        "median": 1.9383599771983955,
+        "min": 1.9025473507098958,
+        "max": 2.173580025665247
+      }
+    },
+    "standard": {
+      "L": {
+        "median": 1.28232,
+        "min": 1.23975,
+        "max": 1.33619
+      },
+      "U": {
+        "median": 4.49858518613221,
+        "min": 4.128725541979556,
+        "max": 6.10441597362723
+      },
+      "ratio": {
+        "median": 3.5081611346093102,
+        "min": 3.1970365715329283,
+        "max": 4.764050394995302
+      }
+    }
+  },
+  "all_strictly_above_one": true,
+  "hashes": {
+    "design.npz": "831f47704c39dfdcafcc840326f10b3256590c91f3e2f1309c2e866ca7464a4c",
+    "operators.json": "ab57cfa054c82e7631543a62fc8c48d58a1ef84ba938ac51233db7516d12a849",
+    "load_certificate.csv": "512e8ae9fb941a1d073150e4b0ef25446574eaad1875327792cd43e99a4bf002",
+    "packing.py": "2c77269bebe6cfa3542b25c9cb4a05d4dcfb7a4da958b589877439bacfb908b4",
+    "replay.py": "fa08b15963225139ce0b367ca004e79cc493e6b3018e8cb2233089a66cdc3803",
+    "bounds.csv": "33a7159cf9c0735d030da4aa744084b47ab7220f4801e7ed9a8cea479a14ccca",
+    "replay.csv": "5d6db5634b8807e43124599b5aed71817ff14eddb02af2a350974386ca20b101",
+    "brackets_by_atom_set.csv": "5c17ce6a3b98a9b570fa25182e82d1bcee66fcb15add9520d8cd8de16c027bd8",
+    "gaps_selected.csv": "30086e06bb004b809b5f6b166cb6469a8b39fba604d510ad5b4bc48871ed3016"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "checks": [
+    "exact four-point interpolation matrices and determinant ratio",
+    "lower ball mass p=1, kappa=1 and closed-form tent hit masses",
+    "exact miss probability never exceeds theorem's upper bound",
+    "paired Monte Carlo absolute error below 0.035 at all budgets"
+  ],
+  "max_absolute_mc_error": 0.013960987884851783,
+  "theta": [
+    0.8,
+    0.9
+  ],
+  "batches": [
+    1,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "replicates_per_scenario": 5000,
+  "operator_details": {
+    "standard": {
+      "nodes_1_based": [
+        1,
+        2
+      ],
+      "projector": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lambda": 3.0,
+      "gamma": 4.0,
+      "max_cardinal_entry": 2.0
+    },
+    "guarded": {
+      "nodes_1_based": [
+        3,
+        2
+      ],
+      "projector": [
+        [
+          0.0,
+          -0.5,
+          0.5,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "lambda": 1.0,
+      "gamma": 2.0,
+      "max_cardinal_entry": 1.0
+    }
+  },
+  "script_sha256": "9b68c50f25b5e8c5f6f79b2025c3996cd52ba2598bf87a0d7b68986a62708832"
+}

@@ -1,0 +1,10 @@
+{
+  "native": {
+    "max_analytic_affine_stress_error": 1.5987211554602254e-14,
+    "max_force_and_moment_error": 1.1102230246251565e-16
+  },
+  "refined": {
+    "max_analytic_affine_stress_error": 8.881784197001252e-15,
+    "max_force_and_moment_error": 1.1102230246251565e-16
+  }
+}

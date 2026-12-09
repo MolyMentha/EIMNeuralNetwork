@@ -1,0 +1,87 @@
+{
+  "complete_verified": true,
+  "seeds": [
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036,
+    2037
+  ],
+  "pole_counts": [
+    0,
+    5,
+    10,
+    20,
+    40,
+    60,
+    80,
+    100
+  ],
+  "rows": 160,
+  "reference": {
+    "dofs": 99396,
+    "elements": 10928,
+    "quadrature_points": 76496,
+    "file": "D:\\Matlab Files\\EINN\\PlateHole_KM_RandomizedEIM\\PlateHole_KM_StrictStandardRandomizedEIM_P3AFEM100k_N100_DictN2_Crand1_nu03_p3afem100k_results.mat",
+    "sha256": "c28f7a651502c130852faadbf42230c3299285e244aa1b35689e448eb8706fb4"
+  },
+  "base_archive_sha256": "3a53f5e27bab2d6cee3f329f36d4faf9c9f1056accd33ac527d4a4bb0e97a4aa",
+  "pools": "338350 exterior complex poles per seed, same saved k^2 batch per method at each step",
+  "n_candidate_sites": 2464,
+  "reference_fit": false,
+  "real_coefficients": "4*(78+n)",
+  "ridge": 1e-12,
+  "reference_eim_replays": [
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+  ],
+  "independent_first_eight_greedy_checks": 80,
+  "previous_eim_metric_comparisons": 160,
+  "previous_eim_max_abs_metric_difference": 0.0,
+  "previous_run_errors_sha256": "8b80abd33eeccd0332f800973a80f9e707fbfcf85405f04c99c127bf1e433852",
+  "rounds_with_different_selected_poles": {
+    "2028": 99,
+    "2029": 99,
+    "2030": 99,
+    "2031": 99,
+    "2032": 98,
+    "2033": 99,
+    "2034": 98,
+    "2035": 99,
+    "2036": 97,
+    "2037": 98
+  },
+  "sha256": {
+    "raw.csv": "2c2d0752790242773ec17d7affba9f44c4d3b6f3528418d10f91215ff9975845",
+    "protocol.mat": "f3aa4d6df6f26e33463e95c34b4073ceea018fa7abeedcaaf4d7da83da96aeb3",
+    "seed_2028.mat": "a1e269458658285f28091d7af5c5260f2fc485746e02529e5524e512337c3c7b",
+    "seed_2029.mat": "f6cbe046d5d1abb433d22322c9fb13c1611b6930a7866fefa738eac45af0b07e",
+    "seed_2030.mat": "352720f80780c128d8fcb52f76612587dbd55654f3621b296002c3dbf885ba82",
+    "seed_2031.mat": "f6f55a35c3a895ccdd27b417eb23742ae539b3643f78f584589553b28c5034f5",
+    "seed_2032.mat": "e535ff3f50c274dcf8998f04a03ee33c2e3deaa3820e17d7d3de4a2f9ee89133",
+    "seed_2033.mat": "73cbcf3cf71161c310ada087034f13fce70bc61ed6d8cefb474e46f573856af8",
+    "seed_2034.mat": "154eaf938b4cc0f5504aef6e435e4b4f5778b1840d495910ac0682667888a766",
+    "seed_2035.mat": "bd13df93980d37c438e6d3ce0b7ab76b8c8bf3b9b962a81b79ee055648cc80cc",
+    "seed_2036.mat": "0e167cec93e72708d536a1169585444da07de7fc821ddb85b68335f737da1cf0",
+    "seed_2037.mat": "91a74bb363be3bd9ab951d712179a655afafb2ca2c9a5b979fa347cd98bc76d6"
+  },
+  "source_sha256": {
+    "report_km_randomized_eim_rfm.py": "19d8688c01c101710b64096e0ac48351c9dd0d0be4334d708ccbc9bb37c235a3",
+    "compare_km_randomized_eim_rfm.m": "013311acc6912b803910271b9c9d57ebf9aacb574f49c58819a9ab848d3e6a12",
+    "plate_hole_measure.m": "8db95e4efea0f677cd6c25addf2afd27caf028326fd2127e96fe78424090f54d",
+    "plate_hole_eval_fields.m": "13c567690d3e10fb59ec4ac0f89db3e257739f8331d99172aecb28f5ed640383",
+    "sample_holomorphic_candidate_poles.m": "a82ee6724139f0726824a9e1d40ac26c34252620ea1e3d3d22d3796b491e3e13",
+    "assemble_km_boundary_matrix.m": "c4a1b02ba7575e2c86201ff77579cac7924dd62b8c4f32d937049e5dedd07013",
+    "make_fixed_holomorphic_basis.m": "118aef94df81cfe4711856481891a18209608c1d4475d361190c164df6ecd26b",
+    "solve_km_boundary_lsq.m": "1b00a886599faa2f436fe074e53634cf1366a81483beface7938ec19f164f72c",
+    "compute_km_errors_against_fem.m": "d812d4c4ea3dda7cf997bd3cb547d9aa69f94d7cc7906ecdd812eaad226412de"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "out": "D:\\CodexProjects\\EIM_PDE 2\\results\\limited_eim_comparison\\rational",
+  "cases": [
+    "rational_fresh"
+  ],
+  "methods": [
+    "standard",
+    "stage",
+    "limited"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "rank": 50,
+  "train": 1024,
+  "test": 32768,
+  "chunk": 2048,
+  "fixed_pool": 512,
+  "tau": 1.05,
+  "workers": 3,
+  "pool_policy": "fresh: max(32, 2*n); fixed option: no raw-atom exclusion",
+  "archived_source": "scripts/run_stabilized_eim_core_experiments.py",
+  "offline_seconds_excludes": "generating shared Sobol design, test analysis, scalar diagnostic summaries, files",
+  "timing_note": "one BLAS thread per worker; workers concurrent; not a controlled isolated speed benchmark"
+}

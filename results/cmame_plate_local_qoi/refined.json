@@ -1,0 +1,73 @@
+{
+  "vertex": 312,
+  "xy": [
+    1.2246467991473533e-17,
+    0.2
+  ],
+  "adjacent_material_boundary_elements_left_right": [
+    16031,
+    16027
+  ],
+  "cartesian_polynomial_crosscheck_rel": 1.3423684752031607e-15,
+  "dofs": 231954,
+  "triangle_count": 25607,
+  "baseline_left_right": [
+    3.4512563228874793,
+    3.4512562457277554
+  ],
+  "top_quadrature_q12_vs_q24_max_abs_all_231": 2.7755575615628914e-16,
+  "adjoint_residual_relative": 7.134155844577093e-16,
+  "direct_checks": [
+    {
+      "method": "standard",
+      "seed": 1,
+      "n": 20,
+      "case": 49,
+      "direct_clean": 3.35500223163767,
+      "direct_true": 3.355147069886481,
+      "direct_gain": 0.5751463159328576,
+      "max_discrepancy": 2.4980018054066022e-14
+    },
+    {
+      "method": "post",
+      "seed": 1,
+      "n": 20,
+      "case": 49,
+      "direct_clean": 3.355012050424176,
+      "direct_true": 3.355147069886481,
+      "direct_gain": 0.5746591049706457,
+      "max_discrepancy": 9.783840404509192e-15
+    },
+    {
+      "method": "qdeim",
+      "seed": 1,
+      "n": 20,
+      "case": 49,
+      "direct_clean": 3.354997451473896,
+      "direct_true": 3.355147069886481,
+      "direct_gain": 0.5758365236882046,
+      "max_discrepancy": 1.8984813721090177e-14
+    },
+    {
+      "method": "srrqr",
+      "seed": 1,
+      "n": 20,
+      "case": 49,
+      "direct_clean": 3.354997451473896,
+      "direct_true": 3.355147069886481,
+      "direct_gain": 0.5758365236882046,
+      "max_discrepancy": 1.8984813721090177e-14
+    },
+    {
+      "method": "stage",
+      "seed": 1,
+      "n": 20,
+      "case": 49,
+      "direct_clean": 3.3550030320994826,
+      "direct_true": 3.355147069886481,
+      "direct_gain": 0.5750134530584804,
+      "max_discrepancy": 1.0910543302156128e-14
+    }
+  ],
+  "direct_test_rhs_excluding_baseline_or_adjoints": 116
+}

@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "raw_count": 89600,
+  "state_refs": 50,
+  "batch_replays": 1400,
+  "largest_absolute_ratio_error": 1.2200240817605845e-12
+}

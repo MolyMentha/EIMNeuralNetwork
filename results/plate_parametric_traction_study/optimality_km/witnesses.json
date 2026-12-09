@@ -1,0 +1,202 @@
+{
+  "interior/2028/standard": {
+    "L_numerator": 100007842,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      2,
+      35
+    ],
+    "face": 0,
+    "grid_index": 1205
+  },
+  "interior/2028/stage": {
+    "L_numerator": 100007842,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      2,
+      35
+    ],
+    "face": 0,
+    "grid_index": 1205
+  },
+  "interior/2029/standard": {
+    "L_numerator": 100748304,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      17,
+      97
+    ],
+    "face": 0,
+    "grid_index": 723
+  },
+  "interior/2029/stage": {
+    "L_numerator": 100748304,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      26,
+      96
+    ],
+    "face": 0,
+    "grid_index": 1302
+  },
+  "interior/2030/standard": {
+    "L_numerator": 102060594,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      38,
+      76
+    ],
+    "face": 3,
+    "grid_index": 2198
+  },
+  "interior/2030/stage": {
+    "L_numerator": 102080201,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      23,
+      98
+    ],
+    "face": 0,
+    "grid_index": 365
+  },
+  "interior/2031/standard": {
+    "L_numerator": 100778959,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      22,
+      96
+    ],
+    "face": 0,
+    "grid_index": 2026
+  },
+  "interior/2031/stage": {
+    "L_numerator": 100358114,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      9,
+      63
+    ],
+    "face": 0,
+    "grid_index": 234
+  },
+  "interior/2032/standard": {
+    "L_numerator": 100552777,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      47,
+      81
+    ],
+    "face": 0,
+    "grid_index": 1870
+  },
+  "interior/2032/stage": {
+    "L_numerator": 100552777,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      47,
+      81
+    ],
+    "face": 0,
+    "grid_index": 1870
+  },
+  "enriched/2028/standard": {
+    "L_numerator": 100702205,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      48,
+      60
+    ],
+    "face": 0,
+    "grid_index": 2234
+  },
+  "enriched/2028/stage": {
+    "L_numerator": 100702205,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      48,
+      60
+    ],
+    "face": 0,
+    "grid_index": 2234
+  },
+  "enriched/2029/standard": {
+    "L_numerator": 100199080,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      20,
+      71
+    ],
+    "face": 0,
+    "grid_index": 2896
+  },
+  "enriched/2029/stage": {
+    "L_numerator": 100199080,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      20,
+      71
+    ],
+    "face": 0,
+    "grid_index": 2896
+  },
+  "enriched/2030/standard": {
+    "L_numerator": 101690900,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      57,
+      92
+    ],
+    "face": 3,
+    "grid_index": 3034
+  },
+  "enriched/2030/stage": {
+    "L_numerator": 101690900,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      57,
+      92
+    ],
+    "face": 3,
+    "grid_index": 3034
+  },
+  "enriched/2031/standard": {
+    "L_numerator": 101262275,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      40,
+      97
+    ],
+    "face": 0,
+    "grid_index": 3510
+  },
+  "enriched/2031/stage": {
+    "L_numerator": 101262275,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      40,
+      97
+    ],
+    "face": 0,
+    "grid_index": 3510
+  },
+  "enriched/2032/standard": {
+    "L_numerator": 101835947,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      33,
+      81
+    ],
+    "face": 2,
+    "grid_index": 1357
+  },
+  "enriched/2032/stage": {
+    "L_numerator": 101835947,
+    "L_denominator": 100000000,
+    "pair_zero_based": [
+      33,
+      81
+    ],
+    "face": 2,
+    "grid_index": 1357
+  }
+}

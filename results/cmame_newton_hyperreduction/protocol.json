@@ -1,0 +1,18 @@
+{
+ "model":"steady nondimensional thermal fin on (0,1), homogeneous endpoint temperatures, nonlinear distributed heat loss",
+ "equation":"-k T'' + b_mu(x) T^3 = A (1+0.35*cos(2*pi*x)); b=4+36/(1+((x-c)/w)^2)",
+ "thermal_conductivity":0.035, "mesh_elements":256, "refinement_elements":512,
+ "parameter_bounds":[[0.15,0.85],[0.025,0.12],[1.0,3.0]], "parameter_order":["center","width","amplitude"],
+ "training_seeds":[11,22,33,44,55],"n_train":96,"n_test":40,"test_seed":50109,
+ "design":"independent scrambled Latin hypercubes; fixed held-out design shared by all training seeds",
+ "state_pod_rank":10,"collateral_ranks":[8,16,32],"exchange_tau":1.05,
+ "methods":["standard","post","stage","qdeim","qdeim_guarded"],
+ "reference":"P1 FEM, exact diffusion stiffness and nodal lumped quadrature of source and nonlinear reaction; same-grid FOM and exactly assembled nonlinear Galerkin ROM; 512-element refinement as sensitivity check",
+ "nonlinear_snapshots":"converged FOM nonlinear reaction functions, unnormalized; continuous extension b_mu(x) times the cube of the P1 FOM temperature",
+ "teacher_free_during_online_solve":true,
+ "noise":"additive fixed smooth deterministic spatial field, measured at the same physical coordinates for every method, normalized by training maximum absolute reaction nodal value; field independent of Newton state and zero derivative",
+ "relative_noise_levels":[0.0,0.001],"noise_definition":"0.5*(sin(2*pi*13*x+phi)+cos(2*pi*29*x+psi)), independent test-index phases fixed before training",
+ "max_newton":35,"newton_tolerance":1e-10,"backtracks":18,"armijo_residual":0.0001,
+ "primary":"median over training seeds of held-out rms relative consistent-mass L2 and relative diffusion energy seminorm errors; convergence/failures by regime; normalize against noise-free same-grid FOM; failures excluded from converged error summary and separately counted",
+ "audit":"disjoint train/test hashes; exact Galerkin reference with implicit nonlinearity; independent nodal residual/Jacobian consistency, finite-difference Jacobian checks; interpolation identity, exchange & noise budgets; scan independent element midpoints and endpoints, not a continuum certificate"
+}

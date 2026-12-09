@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "exhaustive_volume_checks": [
+    {
+      "ambient_rows": 4,
+      "k": 4,
+      "swaps": 1,
+      "exhaustive_swap_max": 0.8845362077093895,
+      "rrqr_certificate": 0.8845362077093896
+    },
+    {
+      "ambient_rows": 7,
+      "k": 4,
+      "swaps": 1,
+      "exhaustive_swap_max": 0.922354852887487,
+      "rrqr_certificate": 0.922354852887487
+    }
+  ],
+  "replayed_ordinary_and_stage_residual_pivots": true,
+  "protocol_preflight": [
+    {
+      "seed": 1,
+      "maximum_rank": 40,
+      "weakest_stage_pivot": 0.004088212965582705,
+      "max_cond": 4648.495761815041,
+      "max_cardinal_defect": 3.1328628889762972e-15,
+      "post_rank40_swaps": 17,
+      "stage_rank40_cumulative": 38,
+      "srrqr_rank40_swaps": 0
+    },
+    {
+      "seed": 2,
+      "maximum_rank": 40,
+      "weakest_stage_pivot": 0.002962953685198555,
+      "max_cond": 3295.734041551414,
+      "max_cardinal_defect": 2.4156160364420976e-15,
+      "post_rank40_swaps": 10,
+      "stage_rank40_cumulative": 39,
+      "srrqr_rank40_swaps": 0
+    },
+    {
+      "seed": 3,
+      "maximum_rank": 40,
+      "weakest_stage_pivot": 0.0034468874511721648,
+      "max_cond": 3020.183052357893,
+      "max_cardinal_defect": 2.7244861636971214e-15,
+      "post_rank40_swaps": 12,
+      "stage_rank40_cumulative": 41,
+      "srrqr_rank40_swaps": 0
+    },
+    {
+      "seed": 4,
+      "maximum_rank": 40,
+      "weakest_stage_pivot": 0.0018948501703716092,
+      "max_cond": 4077.4046623795584,
+      "max_cardinal_defect": 6.640276979175307e-15,
+      "post_rank40_swaps": 13,
+      "stage_rank40_cumulative": 38,
+      "srrqr_rank40_swaps": 0
+    },
+    {
+      "seed": 5,
+      "maximum_rank": 40,
+      "weakest_stage_pivot": 0.003070671152452187,
+      "max_cond": 3783.2940457511586,
+      "max_cardinal_defect": 3.520025293762035e-15,
+      "post_rank40_swaps": 14,
+      "stage_rank40_cumulative": 41,
+      "srrqr_rank40_swaps": 0
+    }
+  ],
+  "numpy": "2.4.4",
+  "scipy": "1.17.1"
+}

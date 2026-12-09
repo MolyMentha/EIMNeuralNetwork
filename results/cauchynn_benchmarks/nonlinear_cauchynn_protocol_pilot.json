@@ -1,0 +1,15 @@
+{
+  "device": "cuda",
+  "seeds": [
+    1
+  ],
+  "alphas": [
+    1.0,
+    10.0,
+    50.0
+  ],
+  "n_real": 200,
+  "epochs": 3000,
+  "lbfgs_steps": 300,
+  "elapsed_seconds": 64.61
+}

@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "full_direct_collocation_checks": 50,
+  "complex_70digit_checks": 6,
+  "analytic_rank_one": [
+    {
+      "p": "(1.35+0.27j)",
+      "exact": 5.913770163865046,
+      "lower": 5.913770154467111,
+      "upper": 5.919664990583554
+    },
+    {
+      "p": "(0.03+0.04j)",
+      "exact": 5.4660690730278105,
+      "lower": 5.466068887519967,
+      "upper": 5.47134784865457
+    }
+  ],
+  "max_high_precision_witness_discrepancy": 1.4298899792002896e-14,
+  "max_collocation_vs_lower_relative": 6.40530677266186e-10,
+  "validation_script_sha256": "dcd8a8b50e58dfc04b42570c21851e035b690e9a322db3b96653be58df6a432a"
+}

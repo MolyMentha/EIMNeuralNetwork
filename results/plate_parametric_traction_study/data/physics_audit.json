@@ -1,0 +1,18 @@
+{
+  "operators": 175,
+  "meshes": 2,
+  "heldout": 231,
+  "case_rows": 80850,
+  "noise_rows": 1400,
+  "random_draws": 128,
+  "exact_adversarial_identity_checked": true,
+  "source_sha256": "88cbf4b5f1e54017b7d351e2e620b9331bec205ae3497f1d5e10e6e652720749",
+  "fem_npz_sha256": {
+    "native": "c364188710229602b3afa3494d05c5343da10a3dfeea65aa1ed7d1d827462c48",
+    "refined": "19c485414c5fc10455c9d6937c342766620579ce009b5c24a38715c6f0679e6b"
+  },
+  "rms_intermesh_full_load": 0.004877052723900316,
+  "max_intermesh_full_load": 0.005468698534303762,
+  "baseline_intermesh": 0.005491374675861138,
+  "rms_intermesh_load_increment": 0.0007510902383485517
+}

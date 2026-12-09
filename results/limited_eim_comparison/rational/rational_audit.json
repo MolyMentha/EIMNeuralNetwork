@@ -1,0 +1,66 @@
+{
+  "rows": 1500,
+  "trajectories": 30,
+  "ranks_per_trajectory": 50,
+  "archive_matching_rows": 160,
+  "archive": "results\\stabilized_eim_full\\e1_e2_rational_metrics.csv",
+  "archive_sha256": "40dd1a6b594d2c982f4d074044f2d76f655c87de0955ea058bc1496c9bb65ad2",
+  "raw_sha256": "8ecbeadc29e32a355706bbed4522d6973a95cef902718148b440e075f2a67f46",
+  "archive_max_relative_metric_differences": {
+    "heldout_lebesgue": 1.34781075189494e-12,
+    "grid_lebesgue": 9.321432514752814e-13,
+    "heldout_rel_L2": 1.3884449145962208e-12
+  },
+  "archive_swaps_all_match": true,
+  "selected_grid_recomputation_checked": "all 30 paths, 50 raw columns, all 1024 grid points",
+  "max_node_cardinal_defect": 9.021739874280196e-13,
+  "total_grid_limiter_activations": 0,
+  "total_test_limiter_activations_by_nonzero_rank": {
+    "1": 273,
+    "46": 13,
+    "48": 3
+  },
+  "limited_and_standard_identical_grid_poles_and_points": true,
+  "median_rank50": {
+    "limited": {
+      "lambda_grid": 16.859688115048918,
+      "lambda_test": 18.717364898379778,
+      "test_rel_l2": 0.11249805086453846,
+      "repro_max_abs": 0.0009415717767173499,
+      "swaps_cum": 0.0,
+      "candidate_count_cum": 2790.0,
+      "score_entries_cum": 2856960.0,
+      "candidate_projection_complex_macs_cum": 86446080.0,
+      "exchange_scan_entries_cum": 0.0,
+      "exchange_update_entries_cum": 0.0,
+      "chord_scan_entries_cum": 1305600.0
+    },
+    "stage": {
+      "lambda_grid": 8.827338238420522,
+      "lambda_test": 9.137347253892298,
+      "test_rel_l2": 0.0822183902230702,
+      "repro_max_abs": 3.5519109809622644e-15,
+      "swaps_cum": 138.5,
+      "candidate_count_cum": 2790.0,
+      "score_entries_cum": 2856960.0,
+      "candidate_projection_complex_macs_cum": 86446080.0,
+      "exchange_scan_entries_cum": 5573632.0,
+      "exchange_update_entries_cum": 4268032.0,
+      "chord_scan_entries_cum": 0.0
+    },
+    "standard": {
+      "lambda_grid": 16.859688115048918,
+      "lambda_test": 17.400416281286333,
+      "test_rel_l2": 0.11246945224842106,
+      "repro_max_abs": 3.851601364534358e-15,
+      "swaps_cum": 0.0,
+      "candidate_count_cum": 2790.0,
+      "score_entries_cum": 2856960.0,
+      "candidate_projection_complex_macs_cum": 86446080.0,
+      "exchange_scan_entries_cum": 0.0,
+      "exchange_update_entries_cum": 0.0,
+      "chord_scan_entries_cum": 0.0
+    }
+  },
+  "verified": true
+}

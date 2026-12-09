@@ -1,0 +1,73 @@
+{
+  "mode": "full",
+  "d": 10,
+  "p": 10,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "ranks": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    40,
+    60,
+    80,
+    100,
+    120,
+    160,
+    200,
+    240
+  ],
+  "targets": [
+    "rational_mixture",
+    "sine_product"
+  ],
+  "tau": 1.05,
+  "rho": 0.3,
+  "span": 0.28,
+  "A_by_method": {
+    "linear_A0p5": 0.5,
+    "linear_A2": 2.0,
+    "linear_A8": 8.0
+  },
+  "selection_points": 1024,
+  "fit_points": 8192,
+  "test_points": 32768,
+  "spatial_seed": 101,
+  "spatial_grid_seeds": [
+    20101,
+    30101,
+    40101
+  ],
+  "selector": "complex128 grid-normalized product Cauchy; per-stage maxvol check",
+  "budget": "ceil(A*k) from stage 1; fresh conditional iid uniform on [-1,1]^10",
+  "per_step_seed": "SeedSequence([20261206,seed,k]); candidate prefixes paired across A",
+  "first_step": "first normalized atom (exact tie)",
+  "fixed": "full standard EIM, exhaustive fixed tensor2/tensor3, no point exchanges",
+  "fit": "same scaled strong LSQ with QR and rank-revealing least squares, cutoff 1e-12",
+  "errors": "relative L2, full H1 via analytic first derivatives; test Sobol design",
+  "source_sha256": {
+    "run_poisson10d_linear_stage.py": "3620590adcdabd6073f6fe4fcc35710078cf54389768a68ce16f0eb80dbe3a05",
+    "run_poisson10d_large_stage.py": "61d91e40bcfbb939d5fe5eb5002f0b51c3880e2a6c6bdc7c1b401dbb4ab06b75",
+    "run_poisson10d_10param.py": "4732c4e79edf53da7cf98dbb7a67a5763340252c81790606201e26be9e13cae9",
+    "run_poisson10d_seim.py": "4da76fe6d6878cf8aefb6c2c9abc97f4cef89d95ea5adc4ad0f148fa9e1fd92e",
+    "run_poisson10d_large_stage_fixed.py": "3030f854078c57d2d40b7887c45a7956e3658e91dc7fcc68d95e0201a4e1d7ba"
+  },
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "numpy": "2.4.4",
+  "torch": "2.12.0+cu130"
+}

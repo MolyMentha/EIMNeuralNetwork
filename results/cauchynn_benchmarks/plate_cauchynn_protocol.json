@@ -1,0 +1,19 @@
+{
+  "device": "cuda",
+  "seeds": [
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+  ],
+  "n_list": [
+    40,
+    60,
+    80,
+    100
+  ],
+  "epochs": 3000,
+  "lbfgs_steps": 300,
+  "elapsed_seconds": 628.17
+}

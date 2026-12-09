@@ -1,0 +1,1 @@
+{"sha256": "b6db036d2b23b7a23d0269d175ab76f349470cbe906c29e60c1561712d26e711", "n": 160, "alpha": 10.0, "seed": 7, "core_sha256": "37cf161b1301146bdfdf8157a98df6ea452931b1a9a4212fec8dec8ccd36dd35", "epochs": 3000, "lbfgs_max_iter": 300, "worker": "disjoint_tail"}

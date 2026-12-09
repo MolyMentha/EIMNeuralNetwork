@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "paths": 2304,
+  "steps": 55296,
+  "dense_replay_paths": 72,
+  "dense_replay_steps": 1728,
+  "maximum_relative_score_discrepancy": 5.85544622483683e-14,
+  "maximum_pre_search_stage_cardinal": 1.0499936097473845,
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "python": "3.14.5",
+  "sha256": {
+    "protocol.json": "be56f6d6fa0101f5ec668c0ef8ea27cbe6a44a92965d811ad97afce3ed530b6e",
+    "run.py": "c7776f514cddd50a73ca14a665848919121be4a695f595f65bcbb72d96e9b4c8",
+    "audit.py": "bf7f88be8c27526ffa6f027bf01729cc90d5c23b8729826eef0f6b1913a97606",
+    "run_states.npz": "8a16fe2bc5abe10fe928062b82aff07173d16f3f080689ceee495ad721903abe",
+    "raw.csv.gz": "804f7213390e423f7136b9e30cb41525ce109e26c40b0d5940a627abc951fa1e",
+    "step_summary.csv": "395f1259f436c9af5d65ec1021b0e9680662005a609e0364067d9e7cbb63e303",
+    "path_summary.csv": "542860cdc29e4dba72342f7ce0eafa915137265bd1b942ca37e16e739c9d1638",
+    "paired_path_counts.csv": "c356956cf89cbdcc3fb354f689721a18eff024c8896c36d23bcbee1dba3e40ae"
+  },
+  "shared_exchange_sha256": "c825af90d88403370a23ec37f83f6f82bc8d844029a7cfaca4379ee12442ef01"
+}

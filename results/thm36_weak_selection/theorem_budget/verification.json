@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "verified_paths": 12800,
+  "verified_budget_rows": 76800,
+  "independently_replayed_uniform_candidate_batches": 3072,
+  "dense_norm_or_score_absolute_error_max": 1.2212453270876722e-15,
+  "maximum_cardinal_on_independent_dense_replays": 1.0,
+  "min_certified_ratio_rhs_lower_over_error": 2.339474178159278
+}

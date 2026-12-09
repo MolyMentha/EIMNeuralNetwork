@@ -1,0 +1,35 @@
+{
+  "complete_verified": true,
+  "rows": 315,
+  "summary_rows": 45,
+  "widths": [
+    40,
+    80,
+    120,
+    160,
+    200
+  ],
+  "alphas": [
+    1.0,
+    10.0,
+    50.0
+  ],
+  "nn_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "eim_seed": 4,
+  "epochs": 3000,
+  "lbfgs_steps": 300,
+  "H1_metric": "gradient seminorm",
+  "old_n200_sha256": "7926eb7fa10698c1e06235f4a886d458d4da00c2460fa9fbb4b640846fc497ba",
+  "eim_source_sha256": "ab68be9f5f22036fee1645a7be000090fcd668fcf14767d9776a2d2e8dca40ed"
+}
